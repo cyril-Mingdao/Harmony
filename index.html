@@ -1,72 +1,580 @@
 <!DOCTYPE html>
-<!--THEMESHELL-->
 <!--
-  台語合音
+  【著作權聲明】
+  台語合音 - 互動遊戲 — 台語教學網頁
   Copyright © 2026 詹宗龍（臺中明道中學）. All rights reserved.
-  按鈕列外框（2026-12-02）：右側（直螢幕在頂端）固定放「全螢幕」「QR code」圖示鈕（原網頁已有全螢幕鈕者只放 QR code），
-  原網頁 page.html 在其餘區域重新排版，按鈕永遠不會擋到網頁內容。
-  本網頁之程式碼、版面與教案設計著作權屬詹宗龍所有，僅供非營利之教育教學使用。
+  2026-12-02 重新美編：黑、黃、白主視覺；全螢幕與 QR code 鈕融入頂欄（不另佔按鈕列）；題目、答案、按鈕與鍵盤操作與舊版相同。
+  【引用來源】
+  臺羅字型使用「豆腐烏 Tauhu Oo」（https://tauhu.tw/），依 SIL Open Font License 1.1 授權。
+  本網頁之程式碼、版面與教案設計著作權屬詹宗龍所有，僅供非營利之教育教學使用；前述引用之他人作品，著作權仍屬各原權利人。
+  未經著作權人書面授權，不得重製、改作、散布或修改本網頁之全部或一部分。
 -->
-<html lang="zh-Hant-TW">
+<html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="author" content="詹宗龍（臺中明道中學）">
 <meta name="copyright" content="© 2026 詹宗龍（臺中明道中學）。保留一切權利。">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>台語合音</title>
+<link href="https://tauhu.tw/tauhu-oo.css" rel="stylesheet">
 <!--FAVICON--><link rel="icon" type="image/png" sizes="192x192" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><!--/FAVICON-->
 <style>
-html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#111}
-#wrap{position:fixed;inset:0;display:flex;flex-direction:row}
-#pg{flex:1 1 auto;min-width:0;min-height:0;width:100%;height:100%;border:0;display:block;background:#111}
-#rail{flex:0 0 52px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 0;background:#111;border-left:2px solid #FFD400}
-#rail button{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:40px;height:40px;margin:0;padding:0;background:#111;color:#FFD400;border:2px solid #FFD400;border-radius:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#rail .qi{width:20px;height:20px;color:currentColor}
-#rail button:hover,#rail button:focus-visible{background:#FFD400;color:#111;outline:none}
+:root{
+  --black:#111111; --yellow:#FFD400; --white:#FFFFFF; --g1:#2A2A2A; --g2:#F5F5F5; --muted:#9a9a9a;
+  --gap:clamp(8px,1.8vmin,22px); --r:clamp(12px,2vmin,22px);
+  --font:tauhu-oo,"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:var(--black);color:var(--white);font-family:var(--font)}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh}
+button{font-family:inherit}
+
+/* ── 頂欄 ── */
+.top{flex:0 0 auto;display:flex;align-items:center;gap:var(--gap);padding:clamp(6px,1.4vmin,14px) clamp(10px,2.2vmin,26px);background:var(--black);border-bottom:2px solid var(--g1)}
+.qno{flex:0 0 auto;background:var(--yellow);color:var(--black);font-weight:900;font-size:clamp(15px,3.2vmin,30px);line-height:1;padding:.32em .7em;border-radius:999px;white-space:nowrap}
+.title{flex:1 1 auto;min-width:0;font-weight:900;font-size:clamp(16px,3.4vmin,32px);letter-spacing:.12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title b{color:var(--yellow)}
+.count{flex:0 0 auto;font-weight:900;font-size:clamp(15px,3.2vmin,30px);color:var(--yellow);white-space:nowrap;font-variant-numeric:tabular-nums}
+.count small{color:var(--muted);font-size:.7em;margin-left:.15em}
+.bar{flex:0 0 auto;height:clamp(4px,.8vmin,8px);background:var(--g1)}
+.bar i{display:block;height:100%;width:0;background:var(--yellow);transition:width .4s ease}
+body.is-cover .qno,body.is-cover .count{visibility:hidden}
+
+/* ── 舞台 ── */
+.stage{flex:1 1 auto;position:relative;min-height:0}
+.slide{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .45s ease}
+.slide.active{opacity:1;pointer-events:auto}
+.cover{background:var(--white);display:flex;align-items:center;justify-content:center}
+.cover-image{width:100%;height:100%;object-fit:contain;display:block}
+
+.q{display:grid;gap:var(--gap);padding:var(--gap);
+   grid-template-columns:minmax(0,22fr) minmax(0,39fr) minmax(0,39fr);
+   grid-template-rows:minmax(0,1fr) minmax(0,1fr);
+   grid-template-areas:"pic word word" "pic a1 a2"}
+.pic{grid-area:pic;background:var(--g1);border-radius:var(--r);display:flex;align-items:center;justify-content:center;padding:var(--gap);min-height:0;overflow:hidden}
+.pic img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.word{grid-area:word;position:relative;background:var(--white);color:var(--black);border-radius:var(--r);border-left:clamp(8px,1.6vmin,16px) solid var(--yellow);display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:0}
+.word .fit{font-weight:900;letter-spacing:.06em;line-height:1.1;white-space:nowrap}
+.word{padding:calc(var(--gap) + 1.2em) var(--gap) var(--gap)}
+.tag{position:absolute;top:0;left:0;background:var(--black);color:var(--yellow);font-weight:900;font-size:clamp(12px,2.2vmin,20px);line-height:1;padding:.45em .8em;border-bottom-right-radius:calc(var(--r)*.8);white-space:nowrap;z-index:1}
+.a1{grid-area:a1}.a2{grid-area:a2}
+.ans{position:relative;border-radius:var(--r);overflow:hidden;min-height:0;background:var(--g1)}
+.ans .val{position:absolute;inset:0;background:var(--white);color:var(--black);display:flex;align-items:center;justify-content:center;padding:calc(var(--gap) + 1.6em) var(--gap) var(--gap);opacity:0;transform:scale(.92);transition:opacity .35s ease,transform .35s ease}
+.ans .val .tag{background:var(--yellow);color:var(--black)}
+.ans .fit{font-weight:700;line-height:1.15;white-space:pre;text-align:center}
+.ans.revealed .val{opacity:1;transform:none;animation:pop .5s ease}
+@keyframes pop{0%{transform:translateY(16px) scale(.94);opacity:0}100%{transform:none;opacity:1}}
+.flip{position:absolute;inset:0;z-index:2;width:100%;border:0;border-radius:var(--r);background:var(--yellow);color:var(--black);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em;transition:opacity .3s ease,transform .3s ease,box-shadow .2s ease;-webkit-tap-highlight-color:transparent}
+.flip .big{font-weight:900;font-size:clamp(26px,9vmin,90px);line-height:1;letter-spacing:.1em;white-space:nowrap}
+.flip .hint{font-size:clamp(11px,2vmin,18px);font-weight:700;background:var(--black);color:var(--yellow);padding:.35em .9em;border-radius:999px;white-space:nowrap}
+.flip:hover,.flip:focus-visible{outline:none;box-shadow:inset 0 0 0 clamp(4px,.8vmin,7px) var(--black),0 0 0 3px var(--white)}
+.flip:active{transform:scale(.98)}
+.flip.hidden{opacity:0;transform:scale(.9);pointer-events:none}
+
+/* 直式：插圖縮到漢字左邊，答案兩欄在下 */
+@media (orientation:portrait){
+  .q{grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);
+     grid-template-rows:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.2fr);
+     grid-template-areas:"pic word" "a1 a1" "a2 a2"}
+  .pic{padding:calc(var(--gap)*.6)}
+}
+
+/* ── 底欄 ── */
+.nav{flex:0 0 auto;display:flex;align-items:center;gap:var(--gap);padding:clamp(6px,1.4vmin,14px) clamp(10px,2.2vmin,26px);border-top:2px solid var(--g1)}
+.nav-btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:.4em;white-space:nowrap;font-weight:900;font-size:clamp(14px,2.8vmin,24px);line-height:1;padding:.6em 1.2em;border-radius:12px;border:2px solid var(--yellow);background:var(--yellow);color:var(--black);cursor:pointer;transition:transform .15s ease,background .2s ease,color .2s ease}
+.nav-btn.ghost{background:var(--black);color:var(--yellow)}
+.nav-btn:hover:not(:disabled),.nav-btn:focus-visible:not(:disabled){outline:none;transform:translateY(-2px);background:var(--white);border-color:var(--white);color:var(--black)}
+.nav-btn:disabled{background:var(--g1);border-color:var(--g1);color:#666;cursor:not-allowed}
+.nav-btn svg{width:1em;height:1em;flex:0 0 auto}
+.copy{margin-left:auto;color:var(--muted);font-size:clamp(10px,1.6vmin,14px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media (max-width:420px){.nav-btn{padding:.6em .9em}.copy{font-size:10px}}
+
+/* 全螢幕／QR code 圖示鈕（融入頂欄） */
+.tools{flex:0 0 auto;display:flex;gap:clamp(4px,1vmin,10px)}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;width:clamp(32px,5.4vmin,46px);height:clamp(32px,5.4vmin,46px);padding:0;border-radius:10px;background:var(--black);color:var(--yellow);border:2px solid var(--yellow);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ibtn .qi{width:55%;height:55%}
+.ibtn:hover,.ibtn:focus-visible{background:var(--yellow);color:var(--black);outline:none}
 #tqrf .ex{display:none}#tqrf.on .en{display:none}#tqrf.on .ex{display:inline}
-@media (orientation:portrait){#wrap{flex-direction:column}#rail{order:-1;flex:0 0 48px;flex-direction:row;justify-content:flex-end;padding:0 8px;border-left:0;border-bottom:2px solid #FFD400}}
-#tqrfull{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;background:#fff;color:#111;cursor:pointer;padding:1.5vh 2vw 1vh;box-sizing:border-box;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif}
+#tqrfull{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;background:#fff;color:#111;cursor:pointer;padding:1.5vh 2vw 1vh;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif}
 #tqrfull[hidden]{display:none}
 #tqrfull .qrimg{width:min(96vw,calc(100vh - 64px));aspect-ratio:1}
 #tqrfull .qrimg svg{display:block;width:100%;height:100%}
 #tqrfull .qrft{width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:8px}
 #tqrfull .qrh{grid-column:2;font-size:clamp(12px,1.8vh,18px);color:#777;white-space:nowrap}
 #tqrfull .qrc{grid-column:3;justify-self:end;text-align:right;font-size:clamp(11px,1.5vh,14px);color:#888;line-height:1.5;white-space:nowrap}
-@media (max-width:520px){#tqrfull .qrft{grid-template-columns:1fr;justify-items:center;gap:2px}#tqrfull .qrh,#tqrfull .qrc{grid-column:1}#tqrfull .qrc{justify-self:end}}
+@media (max-width:520px){#tqrfull .qrft{grid-template-columns:1fr;justify-items:center;gap:2px}#tqrfull .qrh,#tqrfull .qrc{grid-column:1}}
 </style>
 </head>
-<body>
-<div id="wrap">
-<iframe id="pg" title="台語合音" allow="autoplay; fullscreen; microphone; clipboard-read; clipboard-write" allowfullscreen></iframe>
-<div id="rail">
-<button type="button" id="tqrf" title="全螢幕" aria-label="全螢幕"><svg class="qi en" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h7v2.5H5.5V10H3zm11 0h7v7h-2.5V5.5H14zM3 14h2.5v4.5H10V21H3zm15.5 0H21v7h-7v-2.5h4.5z"/></svg><svg class="qi ex" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.5 3H10v7H3V7.5h4.5zM14 3h2.5v4.5H21V10h-7zM3 14h7v7H7.5v-4.5H3zm11 0h7v2.5h-4.5V21H14z"/></svg></button>
-<button type="button" id="tqrb" title="全螢幕顯示本網頁 QR code" aria-label="全螢幕顯示本網頁 QR code"><svg class="qi" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h3v3h-3zm3 3h3v3h-3zm3-3h2v3h-2zm-6 6h3v2h-3zm5 0h3v2h-3z"/></svg></button>
-</div>
-</div>
+<body class="is-cover">
+  <header class="top">
+    <span class="qno" id="qno">第1題</span>
+    <span class="title">台語<b>合音</b></span>
+    <span class="count" id="count">1<small>/23</small></span>
+    <span class="tools"><button type="button" class="ibtn" id="tqrf" title="全螢幕" aria-label="全螢幕"><svg class="qi en" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h7v2.5H5.5V10H3zm11 0h7v7h-2.5V5.5H14zM3 14h2.5v4.5H10V21H3zm15.5 0H21v7h-7v-2.5h4.5z"/></svg><svg class="qi ex" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.5 3H10v7H3V7.5h4.5zM14 3h2.5v4.5H21V10h-7zM3 14h7v7H7.5v-4.5H3zm11 0h7v2.5h-4.5V21H14z"/></svg></button>
+<button type="button" class="ibtn" id="tqrb" title="全螢幕顯示本網頁 QR code" aria-label="全螢幕顯示本網頁 QR code"><svg class="qi" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h3v3h-3zm3 3h3v3h-3zm3-3h2v3h-2zm-6 6h3v2h-3zm5 0h3v2h-3z"/></svg></button></span>
+  </header>
+  <div class="bar"><i id="bar"></i></div>
+
+  <main class="stage game-container" id="stage">
+    <!-- 投影片將由 JavaScript 動態生成 -->
+  </main>
+
+  <nav class="nav navigation">
+    <button class="nav-btn ghost" id="prevBtn" onclick="previousSlide()"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.4 4.6 17 6.2 11.2 12l5.8 5.8-1.6 1.6L8 12z"/></svg>上一頁</button>
+    <button class="nav-btn" id="nextBtn" onclick="nextSlide()">下一頁<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8.6 4.6 7 6.2 12.8 12 7 17.8l1.6 1.6L16 12z"/></svg></button>
+    <span class="copy">© 2026 詹宗龍（臺中明道中學）</span>
+  </nav>
+
+<script>
+        // 圖片數據
+        const IMAGES = {
+            cover1: 'img/cover1.jpg',
+            cover2: 'img/cover2.jpg',
+            pic2: 'img/pic2.png'
+        };
+
+        const slidesData = [
+  { "number": 1, "shapes": [] },
+  {
+    "number": 2,
+    "shapes": [
+      { "name": "矩形1", "left": 29.53, "top": 5.78, "width": 69.18, "height": 45.27, "text": "", "fill_color": "pink-box", "type": "shape" },
+      { "name": "矩形2", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "bâng", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形3", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "m̄-thang", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形4", "left": 31.01, "top": 7.76, "width": 66.24, "height": 41.37, "text": "毋通", "font_size": 96, "type": "shape", "fill_color": "pink-box" },
+      { "name": "合音覆蓋", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "合音", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "bâng" },
+      { "name": "原在覆蓋", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "原在", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "m̄-thang" }
+    ]
+  },
+  {
+    "number": 2,
+    "shapes": [
+      { "name": "矩形1", "left": 29.53, "top": 5.78, "width": 69.18, "height": 45.27, "text": "", "fill_color": "pink-box", "type": "shape" },
+      { "name": "矩形2", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "bua̋-kín", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形3", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "bô iàu-kín", "font_size": 70, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形4", "left": 31.01, "top": 7.76, "width": 66.24, "height": 41.37, "text": "無要緊", "font_size": 96, "type": "shape", "fill_color": "pink-box" },
+      { "name": "合音覆蓋", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "合音", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "bua̋-kín" },
+      { "name": "原在覆蓋", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "原在", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "bô iàu-kín" }
+    ]
+  },
+  {
+    "number": 4,
+    "shapes": [
+      { "name": "矩形1", "left": 29.53, "top": 5.78, "width": 69.18, "height": 45.27, "text": "", "fill_color": "pink-box", "type": "shape" },
+      { "name": "矩形2", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "buaih", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形3", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "bô-ài", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形4", "left": 31.01, "top": 7.76, "width": 66.24, "height": 41.37, "text": "無愛", "font_size": 96, "type": "shape", "fill_color": "pink-box" },
+      { "name": "合音覆蓋", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "合音", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "buaih" },
+      { "name": "原在覆蓋", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "原在", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "bô-ài" }
+    ]
+  },
+  {
+    "number": 6,
+    "shapes": [
+      { "name": "矩形1", "left": 29.53, "top": 5.78, "width": 69.18, "height": 45.27, "text": "", "fill_color": "pink-box", "type": "shape" },
+      { "name": "矩形2", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "tsa̋ng", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形3", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "tsa-hng", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形4", "left": 31.01, "top": 7.76, "width": 66.24, "height": 41.37, "text": "昨昏", "font_size": 96, "type": "shape", "fill_color": "pink-box" },
+      { "name": "合音覆蓋", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "合音", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "tsa̋ng" },
+      { "name": "原在覆蓋", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "原在", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "tsa-hng" }
+    ]
+  },
+  {
+    "number": 5,
+    "shapes": [
+      { "name": "矩形1", "left": 29.53, "top": 5.78, "width": 69.18, "height": 45.27, "text": "", "fill_color": "pink-box", "type": "shape" },
+      { "name": "矩形2", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "tsa̋u-kiánn", "font_size": 70, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形3", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "tsa-bóo-kiánn", "font_size": 60, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形4", "left": 31.01, "top": 7.76, "width": 66.24, "height": 41.37, "text": "查某囝", "font_size": 96, "type": "shape", "fill_color": "pink-box" },
+      { "name": "合音覆蓋", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "合音", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "tsa̋u-kiánn" },
+      { "name": "原在覆蓋", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "原在", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "tsa-bóo-kiánn" }
+    ]
+  },
+  {
+    "number": 7,
+    "shapes": [
+      { "name": "矩形1", "left": 29.53, "top": 5.78, "width": 69.18, "height": 45.27, "text": "", "fill_color": "pink-box", "type": "shape" },
+      { "name": "矩形2", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "tsha̋u-to", "font_size": 70, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形3", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "tsha-put-to", "font_size": 60, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形4", "left": 31.01, "top": 7.76, "width": 66.24, "height": 41.37, "text": "差不多", "font_size": 96, "type": "shape", "fill_color": "pink-box" },
+      { "name": "合音覆蓋", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "合音", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "tsha̋u-to" },
+      { "name": "原在覆蓋", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "原在", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "tsha-put-to" }
+    ]
+  },
+  {
+    "number": 8,
+    "shapes": [
+      { "name": "矩形1", "left": 29.53, "top": 5.78, "width": 69.18, "height": 45.27, "text": "", "fill_color": "pink-box", "type": "shape" },
+      { "name": "矩形2", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "i̋ng", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形3", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "e-hng", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形4", "left": 31.01, "top": 7.76, "width": 66.24, "height": 41.37, "text": "下昏", "font_size": 96, "type": "shape", "fill_color": "pink-box" },
+      { "name": "合音覆蓋", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "合音", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "i̋ng" },
+      { "name": "原在覆蓋", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "原在", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "e-hng" }
+    ]
+  },
+  {
+    "number": 9,
+    "shapes": [
+      { "name": "矩形1", "left": 29.53, "top": 5.78, "width": 69.18, "height": 45.27, "text": "", "fill_color": "pink-box", "type": "shape" },
+      { "name": "矩形2", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "jia̍p", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形3", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "jī-tsa̍p", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形4", "left": 31.01, "top": 7.76, "width": 66.24, "height": 41.37, "text": "二十", "font_size": 96, "type": "shape", "fill_color": "pink-box" },
+      { "name": "合音覆蓋", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "合音", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "jia̍p" },
+      { "name": "原在覆蓋", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "原在", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "jī-tsa̍p" }
+    ]
+  },
+  {
+    "number": 10,
+    "shapes": [
+      { "name": "矩形1", "left": 29.53, "top": 5.78, "width": 69.18, "height": 45.27, "text": "", "fill_color": "pink-box", "type": "shape" },
+      { "name": "矩形2", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "ka̋ng", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形3", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "kā-lâng", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形4", "left": 31.01, "top": 7.76, "width": 66.24, "height": 41.37, "text": "共人", "font_size": 96, "type": "shape", "fill_color": "pink-box" },
+      { "name": "合音覆蓋", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "合音", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "ka̋ng" },
+      { "name": "原在覆蓋", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "原在", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "kā-lâng" }
+    ]
+  },
+  {
+    "number": 11,
+    "shapes": [
+      { "name": "矩形1", "left": 29.53, "top": 5.78, "width": 69.18, "height": 45.27, "text": "", "fill_color": "pink-box", "type": "shape" },
+      { "name": "矩形2", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "tshuaih", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形3", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "tshut-lâi", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形4", "left": 31.01, "top": 7.76, "width": 66.24, "height": 41.37, "text": "出來", "font_size": 96, "type": "shape", "fill_color": "pink-box" },
+      { "name": "合音覆蓋", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "合音", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "tshuaih" },
+      { "name": "原在覆蓋", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "原在", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "tshut-lâi" }
+    ]
+  },
+  {
+    "number": 12,
+    "shapes": [
+      { "name": "矩形1", "left": 29.53, "top": 5.78, "width": 69.18, "height": 45.27, "text": "", "fill_color": "pink-box", "type": "shape" },
+      { "name": "矩形2", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "luaih", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形3", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "lo̍h-lâi", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形4", "left": 31.01, "top": 7.76, "width": 66.24, "height": 41.37, "text": "落來", "font_size": 96, "type": "shape", "fill_color": "pink-box" },
+      { "name": "合音覆蓋", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "合音", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "luaih" },
+      { "name": "原在覆蓋", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "原在", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "lo̍h-lâi" }
+    ]
+  },
+  {
+    "number": 13,
+    "shapes": [
+      { "name": "矩形1", "left": 29.53, "top": 5.78, "width": 69.18, "height": 45.27, "text": "", "fill_color": "pink-box", "type": "shape" },
+      { "name": "矩形2", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "la̋i", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形3", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "lâi-khì", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形4", "left": 31.01, "top": 7.76, "width": 66.24, "height": 41.37, "text": "來去", "font_size": 96, "type": "shape", "fill_color": "pink-box" },
+      { "name": "合音覆蓋", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "合音", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "la̋i" },
+      { "name": "原在覆蓋", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "原在", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "lâi-khì" }
+    ]
+  },
+  {
+    "number": 14,
+    "shapes": [
+      { "name": "矩形1", "left": 29.53, "top": 5.78, "width": 69.18, "height": 45.27, "text": "", "fill_color": "pink-box", "type": "shape" },
+      { "name": "矩形2", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "ma̋-tsài", "font_size": 70, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形3", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "bîn-á-tsài", "font_size": 65, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形4", "left": 31.01, "top": 7.76, "width": 66.24, "height": 41.37, "text": "明仔載", "font_size": 96, "type": "shape", "fill_color": "pink-box" },
+      { "name": "合音覆蓋", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "合音", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "ma̋-tsài" },
+      { "name": "原在覆蓋", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "原在", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "bîn-á-tsài" }
+    ]
+  },
+  {
+    "number": 15,
+    "shapes": [
+      { "name": "矩形1", "left": 29.53, "top": 5.78, "width": 69.18, "height": 45.27, "text": "", "fill_color": "pink-box", "type": "shape" },
+      { "name": "矩形2", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "phàng-kìnn", "font_size": 65, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形3", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "phah-m̄-kìnn", "font_size": 60, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形4", "left": 31.01, "top": 7.76, "width": 66.24, "height": 41.37, "text": "拍毋見", "font_size": 96, "type": "shape", "fill_color": "pink-box" },
+      { "name": "合音覆蓋", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "合音", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "phàng-kìnn" },
+      { "name": "原在覆蓋", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "原在", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "phah-m̄-kìnn" }
+    ]
+  },
+  {
+    "number": 16,
+    "shapes": [
+      { "name": "矩形1", "left": 29.53, "top": 5.78, "width": 69.18, "height": 45.27, "text": "", "fill_color": "pink-box", "type": "shape" },
+      { "name": "矩形2", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "siáng", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形3", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "siánn-lâng", "font_size": 65, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形4", "left": 31.01, "top": 7.76, "width": 66.24, "height": 41.37, "text": "啥人", "font_size": 96, "type": "shape", "fill_color": "pink-box" },
+      { "name": "合音覆蓋", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "合音", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "siáng" },
+      { "name": "原在覆蓋", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "原在", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "siánn-lâng" }
+    ]
+  },
+  {
+    "number": 17,
+    "shapes": [
+      { "name": "矩形1", "left": 29.53, "top": 5.78, "width": 69.18, "height": 45.27, "text": "", "fill_color": "pink-box", "type": "shape" },
+      { "name": "矩形2", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "ta̋nn", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形3", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "tann-á", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形4", "left": 31.01, "top": 7.76, "width": 66.24, "height": 41.37, "text": "今仔", "font_size": 96, "type": "shape", "fill_color": "pink-box" },
+      { "name": "合音覆蓋", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "合音", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "ta̋nn" },
+      { "name": "原在覆蓋", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "原在", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "tann-á" }
+    ]
+  },
+  {
+    "number": 18,
+    "shapes": [
+      { "name": "矩形1", "left": 29.53, "top": 5.78, "width": 69.18, "height": 45.27, "text": "", "fill_color": "pink-box", "type": "shape" },
+      { "name": "矩形2", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "tiőng", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形3", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "tiong-ng", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形4", "left": 31.01, "top": 7.76, "width": 66.24, "height": 41.37, "text": "中央", "font_size": 96, "type": "shape", "fill_color": "pink-box" },
+      { "name": "合音覆蓋", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "合音", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "tiőng" },
+      { "name": "原在覆蓋", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "原在", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "tiong-ng" }
+    ]
+  },
+  {
+    "number": 19,
+    "shapes": [
+      { "name": "矩形1", "left": 29.53, "top": 5.78, "width": 69.18, "height": 45.27, "text": "", "fill_color": "pink-box", "type": "shape" },
+      { "name": "矩形2", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "tueh", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形3", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "tó-ūi", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形4", "left": 31.01, "top": 7.76, "width": 66.24, "height": 41.37, "text": "佗位", "font_size": 96, "type": "shape", "fill_color": "pink-box" },
+      { "name": "合音覆蓋", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "合音", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "tueh" },
+      { "name": "原在覆蓋", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "原在", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "tó-ūi" }
+    ]
+  },
+  {
+    "number": 20,
+    "shapes": [
+      { "name": "矩形1", "left": 29.53, "top": 5.78, "width": 69.18, "height": 45.27, "text": "", "fill_color": "pink-box", "type": "shape" },
+      { "name": "矩形2", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "tsua̋n-ne", "font_size": 70, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形3", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "tsiū/tsū-án-ne", "font_size": 65, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形4", "left": 31.01, "top": 7.76, "width": 66.24, "height": 41.37, "text": "就按呢", "font_size": 96, "type": "shape", "fill_color": "pink-box" },
+      { "name": "合音覆蓋", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "合音", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "tsua̋n-ne" },
+      { "name": "原在覆蓋", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "原在", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "tsiū/tsū-án-ne" }
+    ]
+  },
+  {
+    "number": 21,
+    "shapes": [
+      { "name": "矩形1", "left": 29.53, "top": 5.78, "width": 69.18, "height": 45.27, "text": "", "fill_color": "pink-box", "type": "shape" },
+      { "name": "矩形2", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "khuàinn", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形3", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "khuànn-kìnn", "font_size": 65, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形4", "left": 31.01, "top": 7.76, "width": 66.24, "height": 41.37, "text": "看見", "font_size": 96, "type": "shape", "fill_color": "pink-box" },
+      { "name": "合音覆蓋", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "合音", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "khuàinn" },
+      { "name": "原在覆蓋", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "原在", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "khuànn-kìnn" }
+    ]
+  },
+  {
+    "number": 22,
+    "shapes": [
+      { "name": "矩形1", "left": 29.53, "top": 5.78, "width": 69.18, "height": 45.27, "text": "", "fill_color": "pink-box", "type": "shape" },
+      { "name": "矩形2", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "khiaih", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形3", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "khí--lâi", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形4", "left": 31.01, "top": 7.76, "width": 66.24, "height": 41.37, "text": "起來", "font_size": 96, "type": "shape", "fill_color": "pink-box" },
+      { "name": "合音覆蓋", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "合音", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "khiaih" },
+      { "name": "原在覆蓋", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "原在", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "khí--lâi" }
+    ]
+  },
+  {
+    "number": 23,
+    "shapes": [
+      { "name": "矩形1", "left": 29.53, "top": 5.78, "width": 69.18, "height": 45.27, "text": "", "fill_color": "pink-box", "type": "shape" },
+      { "name": "矩形2", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "siap", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形3", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "sì-tsa̍p", "font_size": 80, "fill_color": "green-box", "type": "shape", "hidden": true },
+      { "name": "矩形4", "left": 31.01, "top": 7.76, "width": 66.24, "height": 41.37, "text": "四十", "font_size": 96, "type": "shape", "fill_color": "pink-box" },
+      { "name": "合音覆蓋", "left": 29.53, "top": 53.03, "width": 34.59, "height": 45.27, "text": "合音", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "siap" },
+      { "name": "原在覆蓋", "left": 64.12, "top": 53.03, "width": 34.59, "height": 45.27, "text": "原在", "font_size": 60, "fill_color": "yellow-overlay", "type": "overlay", "target": "sì-tsa̍p" }
+    ]
+  }
+];
+
+        let currentSlide = 0;
+        const TOTAL = slidesData.length - 1;   // 題數（不含封面）
+
+        // 檢測螢幕方向
+        function getOrientation() {
+            return window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
+        }
+
+        // 文字自動縮放到框內（不斷字、不溢出）
+        function fitText(el) {
+            const box = el.parentElement;
+            if (!box || !box.clientWidth) return;
+            const cs = getComputedStyle(box);
+            const w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+            const h = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+            const lines = (el.textContent.match(/\n/g) || []).length + 1;
+            let lo = 8, hi = Math.max(12, Math.min(h / (1.15 * lines), w));
+            el.style.fontSize = hi + 'px';
+            if (el.scrollWidth <= w && el.scrollHeight <= h) return;
+            for (let i = 0; i < 14; i++) {           // 二分搜尋最大可用字級
+                const mid = (lo + hi) / 2;
+                el.style.fontSize = mid + 'px';
+                if (el.scrollWidth <= w && el.scrollHeight <= h) lo = mid; else hi = mid;
+            }
+            el.style.fontSize = Math.floor(lo) + 'px';
+        }
+        function fitSlide(slide) {
+            if (slide) slide.querySelectorAll('.fit').forEach(fitText);
+        }
+
+        function makeTag(text) {
+            const t = document.createElement('span');
+            t.className = 'tag';
+            t.textContent = text;
+            return t;
+        }
+
+        // 創建所有投影片
+        function createSlides() {
+            const container = document.getElementById('stage');
+
+            slidesData.forEach((slideData, index) => {
+                const slideDiv = document.createElement('div');
+                slideDiv.id = `slide-${index}`;
+
+                // 第一張投影片(封面)
+                if (index === 0) {
+                    slideDiv.className = 'slide cover';
+                    const coverImg = document.createElement('img');
+                    coverImg.className = 'cover-image';
+                    coverImg.alt = '台語合音 封面';
+                    coverImg.src = getOrientation() === 'landscape' ? IMAGES.cover1 : IMAGES.cover2;
+                    slideDiv.appendChild(coverImg);
+
+                    // 響應螢幕方向變化
+                    window.addEventListener('resize', () => {
+                        coverImg.src = getOrientation() === 'landscape' ? IMAGES.cover1 : IMAGES.cover2;
+                    });
+                } else {
+                    slideDiv.className = 'slide q';
+
+                    // 左下角圖片（合音欲按怎唸？）
+                    const pic = document.createElement('div');
+                    pic.className = 'pic';
+                    const cornerImg = document.createElement('img');
+                    cornerImg.className = 'corner-image';
+                    cornerImg.alt = '合音欲按怎唸？';
+                    cornerImg.src = IMAGES.pic2;
+                    pic.appendChild(cornerImg);
+                    slideDiv.appendChild(pic);
+
+                    // 題目漢字
+                    const wordShape = slideData.shapes.find(s => s.name === '矩形4');
+                    const word = document.createElement('div');
+                    word.className = 'word';
+                    word.appendChild(makeTag('題目'));
+                    const wSpan = document.createElement('span');
+                    wSpan.className = 'fit';
+                    wSpan.textContent = wordShape ? wordShape.text : '';
+                    word.appendChild(wSpan);
+                    slideDiv.appendChild(word);
+
+                    // 合音／原在：答案牌＋覆蓋鈕
+                    slideData.shapes.filter(s => s.type === 'overlay').forEach((ov, i) => {
+                        const ans = document.createElement('div');
+                        ans.className = `ans a${i + 1}`;
+                        ans.dataset.text = ov.target;
+
+                        const val = document.createElement('div');
+                        val.className = 'val';
+                        val.appendChild(makeTag(ov.text));
+                        const vSpan = document.createElement('span');
+                        vSpan.className = 'fit';
+                        vSpan.textContent = (ov.target === 'tsua̋n-ne') ? 'tsua̋n-ne\ntsua̋n' : ov.target;
+                        val.appendChild(vSpan);
+                        ans.appendChild(val);
+
+                        // 點擊覆蓋層顯示下方內容
+                        const flip = document.createElement('button');
+                        flip.type = 'button';
+                        flip.className = 'flip overlay';
+                        flip.setAttribute('aria-label', `${ov.text}：點一下看答案`);
+                        flip.innerHTML = `<span class="big"></span><span class="hint">點一下看答案</span>`;
+                        flip.querySelector('.big').textContent = ov.text;
+                        flip.addEventListener('click', function () {
+                            this.classList.add('hidden');
+                            ans.classList.add('revealed');
+                            fitText(vSpan);
+                        });
+                        ans.appendChild(flip);
+                        slideDiv.appendChild(ans);
+                    });
+                }
+
+                container.appendChild(slideDiv);
+            });
+
+            // 顯示第一張投影片
+            showSlide(0);
+        }
+
+        // 切換投影片
+        function showSlide(index) {
+            const targetSlide = document.getElementById(`slide-${index}`);
+            if (!targetSlide) return;
+            document.querySelectorAll('.slide').forEach(slide => slide.classList.remove('active'));
+            targetSlide.classList.add('active');
+            currentSlide = index;
+
+            // 重置當前投影片的覆蓋層與答案
+            targetSlide.querySelectorAll('.flip').forEach(f => f.classList.remove('hidden'));
+            targetSlide.querySelectorAll('.ans').forEach(a => a.classList.remove('revealed'));
+
+            // 頂欄題號、進度
+            document.body.classList.toggle('is-cover', index === 0);
+            document.getElementById('qno').textContent = `第${index}題`;
+            document.getElementById('count').innerHTML = `${index}<small>/${TOTAL}</small>`;
+            document.getElementById('bar').style.width = `${(index / TOTAL) * 100}%`;
+
+            fitSlide(targetSlide);
+            updateNavigation();
+        }
+
+        // 上一張
+        function previousSlide() {
+            if (currentSlide > 0) showSlide(currentSlide - 1);
+        }
+
+        // 下一張
+        function nextSlide() {
+            if (currentSlide < slidesData.length - 1) showSlide(currentSlide + 1);
+        }
+
+        // 更新導航按鈕
+        function updateNavigation() {
+            document.getElementById('prevBtn').disabled = currentSlide === 0;
+            document.getElementById('nextBtn').disabled = currentSlide === slidesData.length - 1;
+        }
+
+        // 鍵盤導航
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') previousSlide();
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'PageUp' || e.keyCode === 33) { e.preventDefault(); previousSlide(); }
+            if (e.key === 'PageDown' || e.keyCode === 34) { e.preventDefault(); nextSlide(); }
+        });
+
+        // 視窗大小改變、字型載入完成後重新縮放文字
+        let rt;
+        window.addEventListener('resize', () => {
+            clearTimeout(rt);
+            rt = setTimeout(() => fitSlide(document.getElementById(`slide-${currentSlide}`)), 80);
+        });
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => fitSlide(document.getElementById(`slide-${currentSlide}`)));
+        }
+
+        // 初始化
+        createSlides();
+</script>
+<script>/* 預載圖片 */window.addEventListener("load",function(){try{["img/cover1.jpg","img/cover2.jpg","img/pic2.png"].forEach(function(u){var i=new Image();i.src=u;});}catch(e){}});</script>
 <div id="tqrfull" hidden title="點一下關閉"><div class="qrimg"><svg viewBox="0 0 39 39" role="img" aria-label="本課講義 QR code：台語合音"><rect width="39" height="39" fill="#fff"/><path fill="#000" shape-rendering="crispEdges" d="M11 1h2v1h-2zM15 1h1v1h-1zM20 1h2v1h-2zM24 1h2v1h-2zM27 1h1v1h-1zM14 2h4v1h-4zM20 2h1v1h-1zM22 2h1v1h-1zM24 2h2v1h-2zM29 2h1v1h-1zM9 3h4v1h-4zM14 3h2v1h-2zM18 3h1v1h-1zM21 3h1v1h-1zM26 3h1v1h-1zM9 4h2v1h-2zM14 4h1v1h-1zM16 4h1v1h-1zM20 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM29 4h1v1h-1zM15 5h1v1h-1zM18 5h1v1h-1zM20 5h2v1h-2zM23 5h1v1h-1zM25 5h3v1h-3zM12 6h1v1h-1zM15 6h2v1h-2zM18 6h2v1h-2zM21 6h2v1h-2zM24 6h1v1h-1zM26 6h2v1h-2zM9 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM23 7h1v1h-1zM25 7h1v1h-1zM27 7h1v1h-1zM29 7h1v1h-1zM11 8h1v1h-1zM13 8h1v1h-1zM20 8h2v1h-2zM24 8h1v1h-1zM27 8h3v1h-3zM4 9h2v1h-2zM7 9h2v1h-2zM10 9h2v1h-2zM13 9h3v1h-3zM20 9h2v1h-2zM23 9h2v1h-2zM26 9h2v1h-2zM29 9h1v1h-1zM34 9h2v1h-2zM2 10h2v1h-2zM5 10h1v1h-1zM9 10h2v1h-2zM12 10h4v1h-4zM17 10h1v1h-1zM21 10h3v1h-3zM25 10h3v1h-3zM29 10h1v1h-1zM32 10h2v1h-2zM35 10h1v1h-1zM1 11h2v1h-2zM4 11h1v1h-1zM6 11h2v1h-2zM9 11h1v1h-1zM11 11h1v1h-1zM13 11h4v1h-4zM18 11h1v1h-1zM20 11h1v1h-1zM22 11h1v1h-1zM25 11h2v1h-2zM28 11h5v1h-5zM37 11h1v1h-1zM1 12h1v1h-1zM5 12h1v1h-1zM11 12h3v1h-3zM18 12h5v1h-5zM24 12h2v1h-2zM27 12h2v1h-2zM30 12h7v1h-7zM1 13h1v1h-1zM5 13h3v1h-3zM9 13h1v1h-1zM13 13h4v1h-4zM19 13h2v1h-2zM23 13h2v1h-2zM29 13h1v1h-1zM31 13h2v1h-2zM1 14h6v1h-6zM8 14h1v1h-1zM10 14h2v1h-2zM13 14h3v1h-3zM17 14h3v1h-3zM23 14h6v1h-6zM30 14h1v1h-1zM33 14h1v1h-1zM35 14h1v1h-1zM1 15h5v1h-5zM7 15h2v1h-2zM10 15h1v1h-1zM13 15h1v1h-1zM15 15h1v1h-1zM19 15h2v1h-2zM23 15h1v1h-1zM25 15h6v1h-6zM32 15h1v1h-1zM34 15h4v1h-4zM1 16h1v1h-1zM3 16h2v1h-2zM8 16h2v1h-2zM11 16h1v1h-1zM17 16h1v1h-1zM20 16h4v1h-4zM25 16h1v1h-1zM27 16h9v1h-9zM1 17h4v1h-4zM7 17h1v1h-1zM13 17h5v1h-5zM19 17h1v1h-1zM22 17h5v1h-5zM28 17h1v1h-1zM31 17h1v1h-1zM35 17h3v1h-3zM2 18h1v1h-1zM4 18h3v1h-3zM8 18h2v1h-2zM11 18h1v1h-1zM14 18h2v1h-2zM19 18h1v1h-1zM21 18h2v1h-2zM24 18h3v1h-3zM28 18h1v1h-1zM30 18h1v1h-1zM32 18h1v1h-1zM36 18h1v1h-1zM1 19h1v1h-1zM3 19h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM9 19h3v1h-3zM15 19h4v1h-4zM22 19h2v1h-2zM25 19h6v1h-6zM33 19h1v1h-1zM35 19h1v1h-1zM37 19h1v1h-1zM1 20h2v1h-2zM4 20h2v1h-2zM8 20h1v1h-1zM10 20h5v1h-5zM16 20h5v1h-5zM22 20h1v1h-1zM24 20h3v1h-3zM28 20h2v1h-2zM31 20h1v1h-1zM34 20h1v1h-1zM37 20h1v1h-1zM1 21h2v1h-2zM4 21h6v1h-6zM12 21h1v1h-1zM14 21h1v1h-1zM16 21h1v1h-1zM18 21h3v1h-3zM23 21h1v1h-1zM25 21h1v1h-1zM27 21h1v1h-1zM29 21h3v1h-3zM33 21h2v1h-2zM2 22h2v1h-2zM10 22h1v1h-1zM13 22h6v1h-6zM20 22h4v1h-4zM25 22h1v1h-1zM27 22h4v1h-4zM32 22h4v1h-4zM1 23h7v1h-7zM11 23h4v1h-4zM16 23h2v1h-2zM20 23h1v1h-1zM23 23h1v1h-1zM25 23h1v1h-1zM27 23h2v1h-2zM33 23h1v1h-1zM35 23h1v1h-1zM37 23h1v1h-1zM1 24h2v1h-2zM5 24h2v1h-2zM10 24h1v1h-1zM14 24h2v1h-2zM18 24h1v1h-1zM20 24h2v1h-2zM27 24h4v1h-4zM32 24h1v1h-1zM34 24h4v1h-4zM2 25h3v1h-3zM7 25h10v1h-10zM19 25h1v1h-1zM22 25h1v1h-1zM26 25h2v1h-2zM29 25h1v1h-1zM31 25h2v1h-2zM34 25h1v1h-1zM36 25h1v1h-1zM1 26h1v1h-1zM3 26h1v1h-1zM5 26h2v1h-2zM8 26h1v1h-1zM10 26h2v1h-2zM13 26h3v1h-3zM17 26h5v1h-5zM25 26h2v1h-2zM28 26h1v1h-1zM30 26h1v1h-1zM33 26h1v1h-1zM1 27h3v1h-3zM6 27h2v1h-2zM10 27h2v1h-2zM13 27h3v1h-3zM18 27h1v1h-1zM21 27h3v1h-3zM28 27h1v1h-1zM31 27h1v1h-1zM34 27h1v1h-1zM37 27h1v1h-1zM1 28h1v1h-1zM3 28h2v1h-2zM8 28h1v1h-1zM11 28h1v1h-1zM13 28h1v1h-1zM15 28h1v1h-1zM19 28h2v1h-2zM22 28h1v1h-1zM25 28h1v1h-1zM29 28h2v1h-2zM32 28h1v1h-1zM34 28h3v1h-3zM1 29h1v1h-1zM3 29h1v1h-1zM5 29h1v1h-1zM7 29h1v1h-1zM9 29h5v1h-5zM15 29h1v1h-1zM18 29h2v1h-2zM21 29h1v1h-1zM24 29h3v1h-3zM29 29h7v1h-7zM9 30h1v1h-1zM11 30h1v1h-1zM13 30h1v1h-1zM16 30h6v1h-6zM24 30h1v1h-1zM27 30h1v1h-1zM29 30h1v1h-1zM33 30h3v1h-3zM9 31h1v1h-1zM12 31h1v1h-1zM15 31h2v1h-2zM19 31h2v1h-2zM22 31h1v1h-1zM24 31h1v1h-1zM26 31h2v1h-2zM29 31h1v1h-1zM31 31h1v1h-1zM33 31h3v1h-3zM37 31h1v1h-1zM10 32h2v1h-2zM15 32h1v1h-1zM18 32h1v1h-1zM20 32h2v1h-2zM23 32h2v1h-2zM26 32h1v1h-1zM28 32h2v1h-2zM33 32h2v1h-2zM36 32h2v1h-2zM9 33h11v1h-11zM22 33h1v1h-1zM24 33h2v1h-2zM27 33h7v1h-7zM9 34h2v1h-2zM14 34h1v1h-1zM17 34h1v1h-1zM22 34h1v1h-1zM26 34h4v1h-4zM31 34h2v1h-2zM34 34h1v1h-1zM14 35h1v1h-1zM16 35h2v1h-2zM20 35h1v1h-1zM23 35h1v1h-1zM25 35h2v1h-2zM32 35h3v1h-3zM36 35h2v1h-2zM10 36h3v1h-3zM14 36h2v1h-2zM17 36h1v1h-1zM21 36h3v1h-3zM27 36h1v1h-1zM30 36h1v1h-1zM32 36h1v1h-1zM35 36h3v1h-3zM11 37h4v1h-4zM21 37h2v1h-2zM25 37h1v1h-1zM27 37h1v1h-1zM29 37h1v1h-1zM31 37h2v1h-2zM34 37h1v1h-1zM37 37h1v1h-1z"/><path fill="#000" fill-rule="evenodd" d="M3.2 1h2.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1 -2.2 2.2h-2.6a2.2 2.2 0 0 1 -2.2 -2.2v-2.6a2.2 2.2 0 0 1 2.2 -2.2zM3.4 2h2.2a1.4 1.4 0 0 1 1.4 1.4v2.2a1.4 1.4 0 0 1 -1.4 1.4h-2.2a1.4 1.4 0 0 1 -1.4 -1.4v-2.2a1.4 1.4 0 0 1 1.4 -1.4zM3.9 3h1.2a0.9 0.9 0 0 1 0.9 0.9v1.2a0.9 0.9 0 0 1 -0.9 0.9h-1.2a0.9 0.9 0 0 1 -0.9 -0.9v-1.2a0.9 0.9 0 0 1 0.9 -0.9zM33.2 1h2.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1 -2.2 2.2h-2.6a2.2 2.2 0 0 1 -2.2 -2.2v-2.6a2.2 2.2 0 0 1 2.2 -2.2zM33.4 2h2.2a1.4 1.4 0 0 1 1.4 1.4v2.2a1.4 1.4 0 0 1 -1.4 1.4h-2.2a1.4 1.4 0 0 1 -1.4 -1.4v-2.2a1.4 1.4 0 0 1 1.4 -1.4zM33.9 3h1.2a0.9 0.9 0 0 1 0.9 0.9v1.2a0.9 0.9 0 0 1 -0.9 0.9h-1.2a0.9 0.9 0 0 1 -0.9 -0.9v-1.2a0.9 0.9 0 0 1 0.9 -0.9zM3.2 31h2.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1 -2.2 2.2h-2.6a2.2 2.2 0 0 1 -2.2 -2.2v-2.6a2.2 2.2 0 0 1 2.2 -2.2zM3.4 32h2.2a1.4 1.4 0 0 1 1.4 1.4v2.2a1.4 1.4 0 0 1 -1.4 1.4h-2.2a1.4 1.4 0 0 1 -1.4 -1.4v-2.2a1.4 1.4 0 0 1 1.4 -1.4zM3.9 33h1.2a0.9 0.9 0 0 1 0.9 0.9v1.2a0.9 0.9 0 0 1 -0.9 0.9h-1.2a0.9 0.9 0 0 1 -0.9 -0.9v-1.2a0.9 0.9 0 0 1 0.9 -0.9z"/><text text-anchor="middle" dominant-baseline="central" font-family='"Microsoft JhengHei","PingFang TC","Noto Sans TC","IansuiHak",sans-serif' font-weight="700" font-size="5.20" fill="#FF0033" stroke="#fff" stroke-width="1.1" stroke-linejoin="round" paint-order="stroke"><tspan x="19.5" y="19.50">台語合音</tspan></text></svg></div><div class="qrft"><div class="qrh">點一下畫面關閉</div><div class="qrc">© 2026 詹宗龍（臺中明道中學）</div></div></div>
 <script>
+/* 全螢幕／QR code（QR 連本網頁網址） */
 (function(){
-var d=document,de=d.documentElement,fr=d.getElementById('pg'),b=d.getElementById('tqrb'),fb=d.getElementById('tqrf'),f=d.getElementById('tqrfull'),fs=false;
-fr.src='page.html'+location.search+location.hash;          // 網址參數、錨點原樣帶給原網頁
+var d=document,de=d.documentElement,b=d.getElementById('tqrb'),fb=d.getElementById('tqrf'),f=d.getElementById('tqrfull'),fs=false;
 function fsEl(){return d.fullscreenElement||d.webkitFullscreenElement;}
-function fsReq(){var r=de.requestFullscreen||de.webkitRequestFullscreen;if(!r)return Promise.reject();var p=r.call(de);return p&&p.then?p:Promise.resolve();}
-function fsExit(){var x=d.exitFullscreen||d.webkitExitFullscreen;if(x&&fsEl()){var p=x.call(d);if(p&&p.catch)p.catch(function(){});}}
-function back(){try{fr.contentWindow.focus();}catch(e){}}  // 按完按鈕把焦點還給網頁（方向鍵、空白鍵照常可用）
-if(fb&&!(de.requestFullscreen||de.webkitRequestFullscreen)){fb.parentNode.removeChild(fb);fb=null;}
-function close(){if(f.hidden)return;f.hidden=true;if(fs)fsExit();fs=false;back();}
-b.addEventListener('click',function(){f.hidden=false;if(!fsEl())fsReq().then(function(){fs=true;}).catch(function(){});});
-if(fb)fb.addEventListener('click',function(){if(fsEl())fsExit();else fsReq().catch(function(){});back();});
+function fsReq(){var r=de.requestFullscreen||de.webkitRequestFullscreen;if(!r)return Promise.reject();var x=r.call(de);return x&&x.then?x:Promise.resolve();}
+function fsExit(){var x=d.exitFullscreen||d.webkitExitFullscreen;if(x&&fsEl()){var q=x.call(d);if(q&&q.catch)q.catch(function(){});}}
+if(!(de.requestFullscreen||de.webkitRequestFullscreen)){fb.parentNode.removeChild(fb);fb=null;}
+function close(){if(f.hidden)return;f.hidden=true;if(fs)fsExit();fs=false;}
+b.addEventListener('click',function(){f.hidden=false;if(!fsEl())fsReq().then(function(){fs=true;}).catch(function(){});b.blur();});
+if(fb)fb.addEventListener('click',function(){if(fsEl())fsExit();else fsReq().catch(function(){});fb.blur();});
 f.addEventListener('click',close);
-function esc(e){if(!f.hidden&&e.key==='Escape')close();}
-d.addEventListener('keydown',esc);
-fr.addEventListener('load',function(){try{fr.contentDocument.addEventListener('keydown',esc);bridge();}catch(e){}back();});
-// 原網頁自己的全螢幕（按鈕、發音表）→ 改成整個外框全螢幕，按鈕列跟著留在畫面上
-function bridge(){var w=fr.contentWindow,cd=fr.contentDocument,E=w.Element.prototype,D=w.Document.prototype;
-  E.requestFullscreen=E.webkitRequestFullscreen=function(){return fsReq();};
-  cd.exitFullscreen=cd.webkitExitFullscreen=function(){fsExit();return Promise.resolve();};
-  ['fullscreenElement','webkitFullscreenElement'].forEach(function(k){Object.defineProperty(cd,k,{configurable:true,get:function(){return fsEl()?cd.documentElement:null;}});});}
-function fsc(){var on=!!fsEl(),t=on?'離開全螢幕':'全螢幕';if(fb){fb.classList.toggle('on',on);fb.title=t;fb.setAttribute('aria-label',t);}if(!on&&fs){fs=false;f.hidden=true;}
-  try{var w=fr.contentWindow;fr.contentDocument.dispatchEvent(new w.Event('fullscreenchange'));}catch(e){}}
+d.addEventListener('keydown',function(e){if(!f.hidden&&e.key==='Escape')close();},true);
+function fsc(){var on=!!fsEl(),t=on?'離開全螢幕':'全螢幕';if(fb){fb.classList.toggle('on',on);fb.title=t;fb.setAttribute('aria-label',t);}if(!on&&fs){fs=false;f.hidden=true;}}
 d.addEventListener('fullscreenchange',fsc);d.addEventListener('webkitfullscreenchange',fsc);
 })();
 </script>

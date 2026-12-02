@@ -6,6 +6,7 @@
   2026-12-03 v3 重新設計：封面與插圖改為網頁自繪（SVG／CSS），不再使用直式／橫式封面圖；
   黑、黃、白主視覺；題目頁「原在 → 合音」流程排版；新增題目一覽可直接跳題；
   全螢幕與 QR code 鈕融入頂欄；
+  2026-12-03 v5 入口頁兩欄改為置中成組、示意圖依畫面大小放大（寬螢幕中間不再留大片空白）；
   2026-12-03 v4 獨立入口頁：只有按「開始遊戲」才進入遊戲頁；遊戲中頂欄「回入口頁」鈕可返回；
 題目、答案、翻牌、上一頁／下一頁與鍵盤操作與舊版相同。
   【引用來源】
@@ -53,39 +54,44 @@ body.is-cover .bar,body.is-cover .nav-btn,body.is-cover #listBtn,body.is-cover #
 body.is-cover .nav{border-top-color:transparent}
 
 /* ── 舞台 ── */
-.stage{flex:1 1 auto;position:relative;min-height:0}
+.stage{flex:1 1 auto;position:relative;min-height:0;container-type:size}
 .slide{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .45s ease}
 .slide.active{opacity:1;pointer-events:auto}
 
 /* ── 封面（自繪） ── */
-.cover{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:clamp(12px,4vmin,56px);padding:clamp(14px,4vmin,56px) clamp(16px,5vmin,72px);overflow:hidden}
+/* 文字欄與示意圖成一組置中，示意圖寬度依舞台大小（cqw／cqh）放大，不留中間空白 */
+.cover{display:grid;grid-template-columns:minmax(0,max-content) auto;justify-content:center;align-items:center;column-gap:clamp(28px,6cqw,120px);padding:clamp(14px,4vmin,56px) clamp(16px,4cqw,72px);overflow:hidden}
 .cover::before{content:"合";position:absolute;right:-.12em;bottom:-.3em;font-size:min(72vmin,620px);font-weight:900;line-height:1;color:var(--white);opacity:.04;pointer-events:none}
 .c-text{position:relative;display:flex;flex-direction:column;gap:clamp(8px,2vmin,22px);min-width:0}
 .c-kicker{align-self:flex-start;font-weight:900;font-size:clamp(12px,2.2vmin,20px);letter-spacing:.2em;color:var(--black);background:var(--yellow);padding:.35em .8em;border-radius:6px;white-space:nowrap}
-.c-title{font-weight:900;font-size:clamp(52px,15vmin,170px);line-height:1;letter-spacing:.06em;white-space:nowrap}
+.c-title{font-weight:900;font-size:clamp(40px,min(17cqh,10cqw),200px);line-height:1;letter-spacing:.06em;white-space:nowrap}
 .c-title b{color:var(--yellow)}
-.c-roma{font-size:clamp(18px,4.2vmin,46px);font-weight:700;color:var(--yellow);letter-spacing:.04em;white-space:nowrap}
-.c-desc{font-size:clamp(14px,2.6vmin,24px);color:#ddd;line-height:1.6;max-width:24em}
+.c-roma{font-size:clamp(16px,min(5.2cqh,3cqw),56px);font-weight:700;color:var(--yellow);letter-spacing:.04em;white-space:nowrap}
+.c-desc{font-size:clamp(13px,min(3.4cqh,1.9cqw),28px);color:#ddd;line-height:1.6;max-width:24em}
 .c-desc em{font-style:normal;color:var(--black);background:var(--yellow);padding:0 .3em;border-radius:4px;font-weight:900}
 .c-actions{display:flex;flex-wrap:wrap;gap:clamp(8px,1.6vmin,16px);margin-top:clamp(4px,1vmin,12px)}
-.c-btn{display:inline-flex;align-items:center;gap:.45em;white-space:nowrap;font-weight:900;font-size:clamp(16px,3.4vmin,30px);line-height:1;padding:.7em 1.3em;border-radius:14px;border:2px solid var(--yellow);background:var(--yellow);color:var(--black);cursor:pointer;transition:transform .15s ease,background .2s ease}
+.c-btn{display:inline-flex;align-items:center;gap:.45em;white-space:nowrap;font-weight:900;font-size:clamp(16px,min(4.6cqh,2.6cqw),38px);line-height:1;padding:.7em 1.3em;border-radius:14px;border:2px solid var(--yellow);background:var(--yellow);color:var(--black);cursor:pointer;transition:transform .15s ease,background .2s ease}
 .c-btn.ghost{background:transparent;color:var(--yellow)}
 .c-btn:hover,.c-btn:focus-visible{outline:none;transform:translateY(-2px);background:var(--white);border-color:var(--white);color:var(--black)}
 .c-btn svg{width:1em;height:1em}
 .c-meta{font-size:clamp(12px,2vmin,18px);color:var(--muted);white-space:nowrap}
-.c-art{position:relative;min-width:0;min-height:0;height:100%;display:flex;align-items:center;justify-content:center}
-.c-art svg{width:100%;height:100%;max-height:min(78vh,640px);display:block;overflow:visible}
+.c-art{position:relative;width:min(50cqw,calc(88cqh * 1.238));min-width:0;display:flex;align-items:center;justify-content:center}
+.c-art svg{width:100%;height:auto;aspect-ratio:520/420;display:block;overflow:visible}
 .flow{stroke-dasharray:6 8;animation:flow 1.2s linear infinite}
 @keyframes flow{to{stroke-dashoffset:-28}}
 .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
 @media (orientation:portrait){
-  .cover{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);align-items:start;align-content:stretch}
+  .cover{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);justify-content:stretch;align-items:start;align-content:stretch}
+  .c-art{width:100%;height:100%;min-height:0}
+  .c-art svg{width:auto;height:auto;max-width:100%;max-height:100%}
   .c-text{align-items:center;text-align:center}
   .c-kicker{align-self:center}
   .c-actions{justify-content:center}
-  .c-title{font-size:clamp(48px,19vw,150px)}
-  .c-art svg{max-height:100%}
+  .c-title{font-size:clamp(48px,19cqw,150px)}
+  .c-roma{font-size:clamp(16px,5.5cqw,40px)}
+  .c-desc{font-size:clamp(13px,3.8cqw,22px)}
+  .c-btn{font-size:clamp(16px,5cqw,30px)}
 }
 @media (prefers-reduced-motion:reduce){.flow,.pulse{animation:none}}
 

@@ -3,7 +3,9 @@
   【著作權聲明】
   台語合音 - 互動遊戲 — 台語教學網頁
   Copyright © 2026 詹宗龍（臺中明道中學）. All rights reserved.
-  2026-12-02 重新美編：黑、黃、白主視覺；全螢幕與 QR code 鈕融入頂欄（不另佔按鈕列）；題目、答案、按鈕與鍵盤操作與舊版相同。
+  2026-12-03 v3 重新設計：封面與插圖改為網頁自繪（SVG／CSS），不再使用直式／橫式封面圖；
+  黑、黃、白主視覺；題目頁「原在 → 合音」流程排版；新增題目一覽可直接跳題；
+  全螢幕與 QR code 鈕融入頂欄；題目、答案、翻牌、上一頁／下一頁與鍵盤操作與舊版相同。
   【引用來源】
   臺羅字型使用「豆腐烏 Tauhu Oo」（https://tauhu.tw/），依 SIL Open Font License 1.1 授權。
   本網頁之程式碼、版面與教案設計著作權屬詹宗龍所有，僅供非營利之教育教學使用；前述引用之他人作品，著作權仍屬各原權利人。
@@ -30,54 +32,113 @@ body{display:flex;flex-direction:column;height:100vh;height:100dvh}
 button{font-family:inherit}
 
 /* ── 頂欄 ── */
-.top{flex:0 0 auto;display:flex;align-items:center;gap:var(--gap);padding:clamp(6px,1.4vmin,14px) clamp(10px,2.2vmin,26px);background:var(--black);border-bottom:2px solid var(--g1)}
+.top{flex:0 0 auto;display:flex;align-items:center;gap:var(--gap);padding:clamp(6px,1.4vmin,14px) clamp(10px,2.2vmin,26px);border-bottom:2px solid var(--g1)}
 .qno{flex:0 0 auto;background:var(--yellow);color:var(--black);font-weight:900;font-size:clamp(15px,3.2vmin,30px);line-height:1;padding:.32em .7em;border-radius:999px;white-space:nowrap}
 .title{flex:1 1 auto;min-width:0;font-weight:900;font-size:clamp(16px,3.4vmin,32px);letter-spacing:.12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .title b{color:var(--yellow)}
 .count{flex:0 0 auto;font-weight:900;font-size:clamp(15px,3.2vmin,30px);color:var(--yellow);white-space:nowrap;font-variant-numeric:tabular-nums}
 .count small{color:var(--muted);font-size:.7em;margin-left:.15em}
+.tools{flex:0 0 auto;display:flex;gap:clamp(4px,1vmin,10px)}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;width:clamp(32px,5.4vmin,46px);height:clamp(32px,5.4vmin,46px);padding:0;border-radius:10px;background:var(--black);color:var(--yellow);border:2px solid var(--yellow);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ibtn .qi{width:55%;height:55%}
+.ibtn:hover,.ibtn:focus-visible{background:var(--yellow);color:var(--black);outline:none}
+#tqrf .ex{display:none}#tqrf.on .en{display:none}#tqrf.on .ex{display:inline}
 .bar{flex:0 0 auto;height:clamp(4px,.8vmin,8px);background:var(--g1)}
 .bar i{display:block;height:100%;width:0;background:var(--yellow);transition:width .4s ease}
-body.is-cover .qno,body.is-cover .count{visibility:hidden}
+body.is-cover .qno,body.is-cover .count,body.is-cover .title{visibility:hidden}
 
 /* ── 舞台 ── */
 .stage{flex:1 1 auto;position:relative;min-height:0}
 .slide{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .45s ease}
 .slide.active{opacity:1;pointer-events:auto}
-.cover{background:var(--white);display:flex;align-items:center;justify-content:center}
-.cover-image{width:100%;height:100%;object-fit:contain;display:block}
 
+/* ── 封面（自繪） ── */
+.cover{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;gap:clamp(12px,4vmin,56px);padding:clamp(14px,4vmin,56px) clamp(16px,5vmin,72px);overflow:hidden}
+.cover::before{content:"合";position:absolute;right:-.12em;bottom:-.3em;font-size:min(72vmin,620px);font-weight:900;line-height:1;color:var(--white);opacity:.04;pointer-events:none}
+.c-text{position:relative;display:flex;flex-direction:column;gap:clamp(8px,2vmin,22px);min-width:0}
+.c-kicker{align-self:flex-start;font-weight:900;font-size:clamp(12px,2.2vmin,20px);letter-spacing:.2em;color:var(--black);background:var(--yellow);padding:.35em .8em;border-radius:6px;white-space:nowrap}
+.c-title{font-weight:900;font-size:clamp(52px,15vmin,170px);line-height:1;letter-spacing:.06em;white-space:nowrap}
+.c-title b{color:var(--yellow)}
+.c-roma{font-size:clamp(18px,4.2vmin,46px);font-weight:700;color:var(--yellow);letter-spacing:.04em;white-space:nowrap}
+.c-desc{font-size:clamp(14px,2.6vmin,24px);color:#ddd;line-height:1.6;max-width:24em}
+.c-desc em{font-style:normal;color:var(--black);background:var(--yellow);padding:0 .3em;border-radius:4px;font-weight:900}
+.c-actions{display:flex;flex-wrap:wrap;gap:clamp(8px,1.6vmin,16px);margin-top:clamp(4px,1vmin,12px)}
+.c-btn{display:inline-flex;align-items:center;gap:.45em;white-space:nowrap;font-weight:900;font-size:clamp(16px,3.4vmin,30px);line-height:1;padding:.7em 1.3em;border-radius:14px;border:2px solid var(--yellow);background:var(--yellow);color:var(--black);cursor:pointer;transition:transform .15s ease,background .2s ease}
+.c-btn.ghost{background:transparent;color:var(--yellow)}
+.c-btn:hover,.c-btn:focus-visible{outline:none;transform:translateY(-2px);background:var(--white);border-color:var(--white);color:var(--black)}
+.c-btn svg{width:1em;height:1em}
+.c-meta{font-size:clamp(12px,2vmin,18px);color:var(--muted);white-space:nowrap}
+.c-art{position:relative;min-width:0;min-height:0;height:100%;display:flex;align-items:center;justify-content:center}
+.c-art svg{width:100%;height:100%;max-height:min(78vh,640px);display:block;overflow:visible}
+.flow{stroke-dasharray:6 8;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-28}}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@media (orientation:portrait){
+  .cover{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);align-items:start;align-content:stretch}
+  .c-text{align-items:center;text-align:center}
+  .c-kicker{align-self:center}
+  .c-actions{justify-content:center}
+  .c-title{font-size:clamp(48px,19vw,150px)}
+  .c-art svg{max-height:100%}
+}
+@media (prefers-reduced-motion:reduce){.flow,.pulse{animation:none}}
+
+/* ── 題目頁：題目 → 原在 → 合音 ── */
 .q{display:grid;gap:var(--gap);padding:var(--gap);
-   grid-template-columns:minmax(0,22fr) minmax(0,39fr) minmax(0,39fr);
-   grid-template-rows:minmax(0,1fr) minmax(0,1fr);
-   grid-template-areas:"pic word word" "pic a1 a2"}
-.pic{grid-area:pic;background:var(--g1);border-radius:var(--r);display:flex;align-items:center;justify-content:center;padding:var(--gap);min-height:0;overflow:hidden}
-.pic img{max-width:100%;max-height:100%;object-fit:contain;display:block}
-.word{grid-area:word;position:relative;background:var(--white);color:var(--black);border-radius:var(--r);border-left:clamp(8px,1.6vmin,16px) solid var(--yellow);display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:0}
-.word .fit{font-weight:900;letter-spacing:.06em;line-height:1.1;white-space:nowrap}
-.word{padding:calc(var(--gap) + 1.2em) var(--gap) var(--gap)}
+   grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+   grid-template-rows:minmax(0,1.08fr) minmax(0,1fr);
+   grid-template-areas:"word word word" "a1 arr a2"}
+.word{grid-area:word;position:relative;background:var(--white);color:var(--black);border-radius:var(--r);display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:0;padding:calc(var(--gap) + 2.4em) var(--gap) var(--gap)}
+.word::after{content:"";position:absolute;left:0;right:0;bottom:0;height:clamp(6px,1.2vmin,12px);background:var(--yellow)}
+.word .fit{font-weight:900;letter-spacing:.08em;line-height:1.1;white-space:nowrap}
 .tag{position:absolute;top:0;left:0;background:var(--black);color:var(--yellow);font-weight:900;font-size:clamp(12px,2.2vmin,20px);line-height:1;padding:.45em .8em;border-bottom-right-radius:calc(var(--r)*.8);white-space:nowrap;z-index:1}
+.ask{position:absolute;top:clamp(6px,1.2vmin,12px);right:clamp(8px,1.6vmin,16px);display:flex;align-items:center;gap:.4em;font-weight:900;font-size:clamp(13px,3vmin,28px);white-space:nowrap;color:var(--black)}
+.ask .bub{position:relative;background:var(--black);color:var(--white);padding:.4em .8em;border-radius:999px}
+.ask .bub b{color:var(--yellow)}
+.ask .bub::after{content:"";position:absolute;right:-.38em;top:50%;margin-top:-.32em;border:.32em solid transparent;border-left-color:var(--black);border-right:0}
+.ask svg{width:2.2em;height:2.2em;flex:0 0 auto}
+.arr{grid-area:arr;align-self:center;justify-self:center;display:flex;flex-direction:column;align-items:center;gap:.3em;color:var(--yellow);font-weight:900;font-size:clamp(12px,2.2vmin,20px);white-space:nowrap}
+.arr svg{width:clamp(34px,7vmin,64px);height:clamp(34px,7vmin,64px)}
 .a1{grid-area:a1}.a2{grid-area:a2}
 .ans{position:relative;border-radius:var(--r);overflow:hidden;min-height:0;background:var(--g1)}
-.ans .val{position:absolute;inset:0;background:var(--white);color:var(--black);display:flex;align-items:center;justify-content:center;padding:calc(var(--gap) + 1.6em) var(--gap) var(--gap);opacity:0;transform:scale(.92);transition:opacity .35s ease,transform .35s ease}
-.ans .val .tag{background:var(--yellow);color:var(--black)}
+.ans .val{position:absolute;inset:0;background:var(--white);color:var(--black);border-radius:var(--r);display:flex;align-items:center;justify-content:center;padding:calc(var(--gap) + 1.6em) var(--gap) var(--gap);opacity:0;transform:scale(.92);transition:opacity .35s ease,transform .35s ease}
+.ans .val .tag{background:var(--black);color:var(--yellow)}
+.ans.hap .val{box-shadow:inset 0 0 0 clamp(5px,1vmin,10px) var(--yellow)}
+.ans.hap .val .tag{background:var(--yellow);color:var(--black)}
 .ans .fit{font-weight:700;line-height:1.15;white-space:pre;text-align:center}
 .ans.revealed .val{opacity:1;transform:none;animation:pop .5s ease}
 @keyframes pop{0%{transform:translateY(16px) scale(.94);opacity:0}100%{transform:none;opacity:1}}
-.flip{position:absolute;inset:0;z-index:2;width:100%;border:0;border-radius:var(--r);background:var(--yellow);color:var(--black);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em;transition:opacity .3s ease,transform .3s ease,box-shadow .2s ease;-webkit-tap-highlight-color:transparent}
+.flip{position:absolute;inset:0;z-index:2;width:100%;border:0;border-radius:var(--r);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35em;transition:opacity .3s ease,transform .3s ease,box-shadow .2s ease;-webkit-tap-highlight-color:transparent;
+  background:var(--g1);color:var(--white);box-shadow:inset 0 0 0 2px #444}
+.ans.hap .flip{background:var(--yellow);color:var(--black);box-shadow:none}
 .flip .big{font-weight:900;font-size:clamp(26px,9vmin,90px);line-height:1;letter-spacing:.1em;white-space:nowrap}
-.flip .hint{font-size:clamp(11px,2vmin,18px);font-weight:700;background:var(--black);color:var(--yellow);padding:.35em .9em;border-radius:999px;white-space:nowrap}
-.flip:hover,.flip:focus-visible{outline:none;box-shadow:inset 0 0 0 clamp(4px,.8vmin,7px) var(--black),0 0 0 3px var(--white)}
+.flip .hint{font-size:clamp(11px,2vmin,18px);font-weight:700;background:var(--yellow);color:var(--black);padding:.35em .9em;border-radius:999px;white-space:nowrap}
+.ans.hap .flip .hint{background:var(--black);color:var(--yellow)}
+.flip:hover,.flip:focus-visible{outline:none;box-shadow:inset 0 0 0 clamp(4px,.8vmin,7px) var(--yellow)}
+.ans.hap .flip:hover,.ans.hap .flip:focus-visible{box-shadow:inset 0 0 0 clamp(4px,.8vmin,7px) var(--black)}
 .flip:active{transform:scale(.98)}
 .flip.hidden{opacity:0;transform:scale(.9);pointer-events:none}
-
-/* 直式：插圖縮到漢字左邊，答案兩欄在下 */
 @media (orientation:portrait){
-  .q{grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);
-     grid-template-rows:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.2fr);
-     grid-template-areas:"pic word" "a1 a1" "a2 a2"}
-  .pic{padding:calc(var(--gap)*.6)}
+  .q{grid-template-columns:minmax(0,1fr);
+     grid-template-rows:minmax(0,1.1fr) minmax(0,1fr) auto minmax(0,1fr);
+     grid-template-areas:"word" "a1" "arr" "a2"}
+  .arr{flex-direction:row;gap:.5em}
+  .arr svg{transform:rotate(90deg);width:clamp(26px,6vmin,44px);height:clamp(26px,6vmin,44px)}
 }
+
+/* ── 題目一覽 ── */
+#list{position:fixed;inset:0;z-index:50;background:var(--black);display:flex;flex-direction:column;padding:clamp(12px,3vmin,36px);gap:clamp(10px,2vmin,20px)}
+#list[hidden]{display:none}
+.l-head{display:flex;align-items:center;gap:var(--gap)}
+.l-head h2{flex:1;font-size:clamp(20px,4vmin,36px);font-weight:900;letter-spacing:.1em;white-space:nowrap}
+.l-head h2 b{color:var(--yellow)}
+.l-grid{flex:1 1 auto;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(clamp(120px,20vmin,190px),1fr));gap:clamp(8px,1.6vmin,16px);align-content:start}
+.l-item{display:flex;align-items:center;gap:.6em;padding:.7em .9em;border-radius:12px;border:2px solid var(--g1);background:var(--g1);color:var(--white);cursor:pointer;font-size:clamp(16px,3vmin,26px);font-weight:900;white-space:nowrap;text-align:left}
+.l-item span{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:1.8em;height:1.8em;border-radius:999px;background:var(--black);color:var(--yellow);font-size:.7em}
+.l-item:hover,.l-item:focus-visible{outline:none;border-color:var(--yellow)}
+.l-item.cur{background:var(--yellow);border-color:var(--yellow);color:var(--black)}
+.l-item.cur span{background:var(--black)}
 
 /* ── 底欄 ── */
 .nav{flex:0 0 auto;display:flex;align-items:center;gap:var(--gap);padding:clamp(6px,1.4vmin,14px) clamp(10px,2.2vmin,26px);border-top:2px solid var(--g1)}
@@ -89,12 +150,7 @@ body.is-cover .qno,body.is-cover .count{visibility:hidden}
 .copy{margin-left:auto;color:var(--muted);font-size:clamp(10px,1.6vmin,14px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 @media (max-width:420px){.nav-btn{padding:.6em .9em}.copy{font-size:10px}}
 
-/* 全螢幕／QR code 圖示鈕（融入頂欄） */
-.tools{flex:0 0 auto;display:flex;gap:clamp(4px,1vmin,10px)}
-.ibtn{display:inline-flex;align-items:center;justify-content:center;width:clamp(32px,5.4vmin,46px);height:clamp(32px,5.4vmin,46px);padding:0;border-radius:10px;background:var(--black);color:var(--yellow);border:2px solid var(--yellow);cursor:pointer;-webkit-tap-highlight-color:transparent}
-.ibtn .qi{width:55%;height:55%}
-.ibtn:hover,.ibtn:focus-visible{background:var(--yellow);color:var(--black);outline:none}
-#tqrf .ex{display:none}#tqrf.on .en{display:none}#tqrf.on .ex{display:inline}
+/* ── QR code 全螢幕 ── */
 #tqrfull{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;background:#fff;color:#111;cursor:pointer;padding:1.5vh 2vw 1vh;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif}
 #tqrfull[hidden]{display:none}
 #tqrfull .qrimg{width:min(96vw,calc(100vh - 64px));aspect-ratio:1}
@@ -109,14 +165,17 @@ body.is-cover .qno,body.is-cover .count{visibility:hidden}
   <header class="top">
     <span class="qno" id="qno">第1題</span>
     <span class="title">台語<b>合音</b></span>
-    <span class="count" id="count">1<small>/23</small></span>
-    <span class="tools"><button type="button" class="ibtn" id="tqrf" title="全螢幕" aria-label="全螢幕"><svg class="qi en" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h7v2.5H5.5V10H3zm11 0h7v7h-2.5V5.5H14zM3 14h2.5v4.5H10V21H3zm15.5 0H21v7h-7v-2.5h4.5z"/></svg><svg class="qi ex" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.5 3H10v7H3V7.5h4.5zM14 3h2.5v4.5H21V10h-7zM3 14h7v7H7.5v-4.5H3zm11 0h7v2.5h-4.5V21H14z"/></svg></button>
-<button type="button" class="ibtn" id="tqrb" title="全螢幕顯示本網頁 QR code" aria-label="全螢幕顯示本網頁 QR code"><svg class="qi" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h3v3h-3zm3 3h3v3h-3zm3-3h2v3h-2zm-6 6h3v2h-3zm5 0h3v2h-3z"/></svg></button></span>
+    <span class="count" id="count">1<small>/22</small></span>
+    <span class="tools">
+      <button type="button" class="ibtn" id="listBtn" title="題目一覽" aria-label="題目一覽"><svg class="qi" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 4h3v3H3zm5 0h13v3H8zM3 10.5h3v3H3zm5 0h13v3H8zM3 17h3v3H3zm5 0h13v3H8z"/></svg></button>
+      <button type="button" class="ibtn" id="tqrf" title="全螢幕" aria-label="全螢幕"><svg class="qi en" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h7v2.5H5.5V10H3zm11 0h7v7h-2.5V5.5H14zM3 14h2.5v4.5H10V21H3zm15.5 0H21v7h-7v-2.5h4.5z"/></svg><svg class="qi ex" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7.5 3H10v7H3V7.5h4.5zM14 3h2.5v4.5H21V10h-7zM3 14h7v7H7.5v-4.5H3zm11 0h7v2.5h-4.5V21H14z"/></svg></button>
+<button type="button" class="ibtn" id="tqrb" title="全螢幕顯示本網頁 QR code" aria-label="全螢幕顯示本網頁 QR code"><svg class="qi" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 3h8v8H3zm2 2v4h4V5zm8-2h8v8h-8zm2 2v4h4V5zM3 13h8v8H3zm2 2v4h4v-4zm8-2h3v3h-3zm3 3h3v3h-3zm3-3h2v3h-2zm-6 6h3v2h-3zm5 0h3v2h-3z"/></svg></button>
+    </span>
   </header>
   <div class="bar"><i id="bar"></i></div>
 
   <main class="stage game-container" id="stage">
-    <!-- 投影片將由 JavaScript 動態生成 -->
+    <!-- 投影片由 JavaScript 動態生成；封面為自繪版面 -->
   </main>
 
   <nav class="nav navigation">
@@ -125,14 +184,12 @@ body.is-cover .qno,body.is-cover .count{visibility:hidden}
     <span class="copy">© 2026 詹宗龍（臺中明道中學）</span>
   </nav>
 
-<script>
-        // 圖片數據
-        const IMAGES = {
-            cover1: 'img/cover1.jpg',
-            cover2: 'img/cover2.jpg',
-            pic2: 'img/pic2.png'
-        };
+  <div id="list" hidden role="dialog" aria-label="題目一覽">
+    <div class="l-head"><h2>題目<b>一覽</b></h2><button type="button" class="nav-btn ghost" id="listClose">關閉</button></div>
+    <div class="l-grid" id="listGrid"></div>
+  </div>
 
+<script>
         const slidesData = [
   { "number": 1, "shapes": [] },
   {
@@ -382,9 +439,43 @@ body.is-cover .qno,body.is-cover .count{visibility:hidden}
         let currentSlide = 0;
         const TOTAL = slidesData.length - 1;   // 題數（不含封面）
 
-        // 檢測螢幕方向
-        function getOrientation() {
-            return window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
+        // 麥克風小圖示（取代原插圖）
+        const MIC_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="16" y="4" width="16" height="26" rx="8" fill="#FFD400" stroke="#111" stroke-width="3"/><path d="M10 22a14 14 0 0 0 28 0" fill="none" stroke="#111" stroke-width="3.5" stroke-linecap="round"/><path d="M24 36v7M16 44h16" stroke="#111" stroke-width="3.5" stroke-linecap="round"/><path d="M20 12h8M20 18h8" stroke="#111" stroke-width="2.5" stroke-linecap="round"/></svg>';
+        const ARROW_SVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" stroke-width="3"/><path d="M13 24h20M26 16l8 8-8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+        // 封面：自繪「毋通 m̄＋thang → bâng」合音示意
+        function coverHTML() {
+            return `
+            <div class="c-text">
+              <span class="c-kicker">台語主題教學</span>
+              <h1 class="c-title">台語<b>合音</b></h1>
+              <div class="c-roma">Tâi-gí ha̍p-im</div>
+              <p class="c-desc">兩個字連讀，讀快了就<em>合成一個音</em>。<br>先猜「合音」怎麼唸，再對照「原在」的讀法。</p>
+              <div class="c-actions">
+                <button type="button" class="c-btn" id="startBtn">開始<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></button>
+                <button type="button" class="c-btn ghost" id="coverList">題目一覽</button>
+              </div>
+              <div class="c-meta">共 ${TOTAL} 題 ・ 點翻牌看答案 ・ 鍵盤 ← → 換頁</div>
+            </div>
+            <div class="c-art" aria-hidden="true">
+              <svg viewBox="0 0 520 420" font-family="tauhu-oo,'Noto Sans TC','Microsoft JhengHei',sans-serif">
+                <text x="260" y="70" text-anchor="middle" font-size="76" font-weight="900" fill="#fff" letter-spacing="8">毋通</text>
+                <text x="130" y="130" text-anchor="middle" font-size="20" font-weight="900" fill="#FFD400">原在</text>
+                <rect x="40" y="145" width="190" height="84" rx="18" fill="#fff"/>
+                <text x="135" y="203" text-anchor="middle" font-size="50" font-weight="700" fill="#111">m̄</text>
+                <rect x="290" y="145" width="190" height="84" rx="18" fill="#fff"/>
+                <text x="385" y="203" text-anchor="middle" font-size="50" font-weight="700" fill="#111">thang</text>
+                <text x="260" y="198" text-anchor="middle" font-size="40" font-weight="900" fill="#FFD400">＋</text>
+                <path class="flow" d="M135 232 C135 292 260 270 260 318" fill="none" stroke="#FFD400" stroke-width="5" stroke-linecap="round"/>
+                <path class="flow" d="M385 232 C385 292 260 270 260 318" fill="none" stroke="#FFD400" stroke-width="5" stroke-linecap="round"/>
+                <g class="pulse">
+                  <rect x="130" y="318" width="260" height="96" rx="22" fill="#FFD400"/>
+                  <text x="260" y="384" text-anchor="middle" font-size="58" font-weight="900" fill="#111">bâng</text>
+                </g>
+                <rect x="400" y="300" width="84" height="34" rx="17" fill="#111" stroke="#FFD400" stroke-width="2"/>
+                <text x="442" y="323" text-anchor="middle" font-size="19" font-weight="900" fill="#FFD400">合音</text>
+              </svg>
+            </div>`;
         }
 
         // 文字自動縮放到框內（不斷字、不溢出）
@@ -392,13 +483,13 @@ body.is-cover .qno,body.is-cover .count{visibility:hidden}
             const box = el.parentElement;
             if (!box || !box.clientWidth) return;
             const cs = getComputedStyle(box);
-            const w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+            const w = (box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) * 0.9;   // 左右各留 5% 呼吸空間
             const h = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
             const lines = (el.textContent.match(/\n/g) || []).length + 1;
             let lo = 8, hi = Math.max(12, Math.min(h / (1.15 * lines), w));
             el.style.fontSize = hi + 'px';
             if (el.scrollWidth <= w && el.scrollHeight <= h) return;
-            for (let i = 0; i < 14; i++) {           // 二分搜尋最大可用字級
+            for (let i = 0; i < 14; i++) {
                 const mid = (lo + hi) / 2;
                 el.style.fontSize = mid + 'px';
                 if (el.scrollWidth <= w && el.scrollHeight <= h) lo = mid; else hi = mid;
@@ -416,6 +507,11 @@ body.is-cover .qno,body.is-cover .count{visibility:hidden}
             return t;
         }
 
+        function wordOf(i) {
+            const s = slidesData[i].shapes.find(s => s.name === '矩形4');
+            return s ? s.text : '';
+        }
+
         // 創建所有投影片
         function createSlides() {
             const container = document.getElementById('stage');
@@ -424,79 +520,77 @@ body.is-cover .qno,body.is-cover .count{visibility:hidden}
                 const slideDiv = document.createElement('div');
                 slideDiv.id = `slide-${index}`;
 
-                // 第一張投影片(封面)
                 if (index === 0) {
                     slideDiv.className = 'slide cover';
-                    const coverImg = document.createElement('img');
-                    coverImg.className = 'cover-image';
-                    coverImg.alt = '台語合音 封面';
-                    coverImg.src = getOrientation() === 'landscape' ? IMAGES.cover1 : IMAGES.cover2;
-                    slideDiv.appendChild(coverImg);
-
-                    // 響應螢幕方向變化
-                    window.addEventListener('resize', () => {
-                        coverImg.src = getOrientation() === 'landscape' ? IMAGES.cover1 : IMAGES.cover2;
-                    });
-                } else {
-                    slideDiv.className = 'slide q';
-
-                    // 左下角圖片（合音欲按怎唸？）
-                    const pic = document.createElement('div');
-                    pic.className = 'pic';
-                    const cornerImg = document.createElement('img');
-                    cornerImg.className = 'corner-image';
-                    cornerImg.alt = '合音欲按怎唸？';
-                    cornerImg.src = IMAGES.pic2;
-                    pic.appendChild(cornerImg);
-                    slideDiv.appendChild(pic);
-
-                    // 題目漢字
-                    const wordShape = slideData.shapes.find(s => s.name === '矩形4');
-                    const word = document.createElement('div');
-                    word.className = 'word';
-                    word.appendChild(makeTag('題目'));
-                    const wSpan = document.createElement('span');
-                    wSpan.className = 'fit';
-                    wSpan.textContent = wordShape ? wordShape.text : '';
-                    word.appendChild(wSpan);
-                    slideDiv.appendChild(word);
-
-                    // 合音／原在：答案牌＋覆蓋鈕
-                    slideData.shapes.filter(s => s.type === 'overlay').forEach((ov, i) => {
-                        const ans = document.createElement('div');
-                        ans.className = `ans a${i + 1}`;
-                        ans.dataset.text = ov.target;
-
-                        const val = document.createElement('div');
-                        val.className = 'val';
-                        val.appendChild(makeTag(ov.text));
-                        const vSpan = document.createElement('span');
-                        vSpan.className = 'fit';
-                        vSpan.textContent = (ov.target === 'tsua̋n-ne') ? 'tsua̋n-ne\ntsua̋n' : ov.target;
-                        val.appendChild(vSpan);
-                        ans.appendChild(val);
-
-                        // 點擊覆蓋層顯示下方內容
-                        const flip = document.createElement('button');
-                        flip.type = 'button';
-                        flip.className = 'flip overlay';
-                        flip.setAttribute('aria-label', `${ov.text}：點一下看答案`);
-                        flip.innerHTML = `<span class="big"></span><span class="hint">點一下看答案</span>`;
-                        flip.querySelector('.big').textContent = ov.text;
-                        flip.addEventListener('click', function () {
-                            this.classList.add('hidden');
-                            ans.classList.add('revealed');
-                            fitText(vSpan);
-                        });
-                        ans.appendChild(flip);
-                        slideDiv.appendChild(ans);
-                    });
+                    slideDiv.innerHTML = coverHTML();
+                    container.appendChild(slideDiv);
+                    return;
                 }
+
+                slideDiv.className = 'slide q';
+
+                // 題目漢字＋「合音欲按怎唸？」提問
+                const word = document.createElement('div');
+                word.className = 'word';
+                word.appendChild(makeTag('題目'));
+                const ask = document.createElement('div');
+                ask.className = 'ask';
+                ask.innerHTML = `<span class="bub"><b>合音</b>欲按怎唸？</span>${MIC_SVG}`;
+                word.appendChild(ask);
+                const wSpan = document.createElement('span');
+                wSpan.className = 'fit';
+                wSpan.textContent = wordOf(index);
+                word.appendChild(wSpan);
+                slideDiv.appendChild(word);
+
+                // 原在 → 合音
+                const overlays = slideData.shapes.filter(s => s.type === 'overlay');
+                const order = ['原在', '合音'];
+                order.forEach((label, i) => {
+                    const ov = overlays.find(o => o.text === label);
+                    if (!ov) return;
+                    const ans = document.createElement('div');
+                    ans.className = `ans a${i + 1}` + (label === '合音' ? ' hap' : '');
+                    ans.dataset.text = ov.target;
+
+                    const val = document.createElement('div');
+                    val.className = 'val';
+                    val.appendChild(makeTag(label));
+                    const vSpan = document.createElement('span');
+                    vSpan.className = 'fit';
+                    vSpan.textContent = (ov.target === 'tsua̋n-ne') ? 'tsua̋n-ne\ntsua̋n' : ov.target;
+                    val.appendChild(vSpan);
+                    ans.appendChild(val);
+
+                    // 點擊覆蓋層顯示下方內容
+                    const flip = document.createElement('button');
+                    flip.type = 'button';
+                    flip.className = 'flip overlay';
+                    flip.setAttribute('aria-label', `${label}：點一下看答案`);
+                    flip.innerHTML = `<span class="big"></span><span class="hint">點一下看答案</span>`;
+                    flip.querySelector('.big').textContent = label;
+                    flip.addEventListener('click', function () {
+                        this.classList.add('hidden');
+                        ans.classList.add('revealed');
+                        fitText(vSpan);
+                    });
+                    ans.appendChild(flip);
+                    slideDiv.appendChild(ans);
+
+                    if (i === 0) {
+                        const arr = document.createElement('div');
+                        arr.className = 'arr';
+                        arr.setAttribute('aria-hidden', 'true');
+                        arr.innerHTML = `${ARROW_SVG}<span>讀較緊</span>`;
+                        slideDiv.appendChild(arr);
+                    }
+                });
 
                 container.appendChild(slideDiv);
             });
 
-            // 顯示第一張投影片
+            document.getElementById('startBtn').addEventListener('click', () => showSlide(1));
+            document.getElementById('coverList').addEventListener('click', openList);
             showSlide(0);
         }
 
@@ -512,7 +606,6 @@ body.is-cover .qno,body.is-cover .count{visibility:hidden}
             targetSlide.querySelectorAll('.flip').forEach(f => f.classList.remove('hidden'));
             targetSlide.querySelectorAll('.ans').forEach(a => a.classList.remove('revealed'));
 
-            // 頂欄題號、進度
             document.body.classList.toggle('is-cover', index === 0);
             document.getElementById('qno').textContent = `第${index}題`;
             document.getElementById('count').innerHTML = `${index}<small>/${TOTAL}</small>`;
@@ -522,31 +615,50 @@ body.is-cover .qno,body.is-cover .count{visibility:hidden}
             updateNavigation();
         }
 
-        // 上一張
-        function previousSlide() {
-            if (currentSlide > 0) showSlide(currentSlide - 1);
-        }
+        function previousSlide() { if (currentSlide > 0) showSlide(currentSlide - 1); }
+        function nextSlide() { if (currentSlide < slidesData.length - 1) showSlide(currentSlide + 1); }
 
-        // 下一張
-        function nextSlide() {
-            if (currentSlide < slidesData.length - 1) showSlide(currentSlide + 1);
-        }
-
-        // 更新導航按鈕
         function updateNavigation() {
             document.getElementById('prevBtn').disabled = currentSlide === 0;
             document.getElementById('nextBtn').disabled = currentSlide === slidesData.length - 1;
         }
 
+        // 題目一覽
+        const list = document.getElementById('list');
+        function buildList() {
+            const g = document.getElementById('listGrid');
+            for (let i = 1; i <= TOTAL; i++) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'l-item';
+                b.dataset.i = i;
+                b.innerHTML = `<span>${i}</span>`;
+                b.appendChild(document.createTextNode(wordOf(i)));
+                b.addEventListener('click', () => { closeList(); showSlide(i); });
+                g.appendChild(b);
+            }
+        }
+        function openList() {
+            list.querySelectorAll('.l-item').forEach(b => b.classList.toggle('cur', +b.dataset.i === currentSlide));
+            list.hidden = false;
+            const cur = list.querySelector('.l-item.cur') || list.querySelector('.l-item');
+            if (cur) cur.focus();
+        }
+        function closeList() { list.hidden = true; }
+        document.getElementById('listBtn').addEventListener('click', openList);
+        document.getElementById('listClose').addEventListener('click', closeList);
+        list.addEventListener('click', e => { if (e.target === list) closeList(); });
+
         // 鍵盤導航
         document.addEventListener('keydown', (e) => {
+            if (!list.hidden) { if (e.key === 'Escape') closeList(); return; }
+            if (!document.getElementById('tqrfull').hidden) return;
             if (e.key === 'ArrowLeft') previousSlide();
             if (e.key === 'ArrowRight') nextSlide();
             if (e.key === 'PageUp' || e.keyCode === 33) { e.preventDefault(); previousSlide(); }
             if (e.key === 'PageDown' || e.keyCode === 34) { e.preventDefault(); nextSlide(); }
         });
 
-        // 視窗大小改變、字型載入完成後重新縮放文字
         let rt;
         window.addEventListener('resize', () => {
             clearTimeout(rt);
@@ -556,10 +668,9 @@ body.is-cover .qno,body.is-cover .count{visibility:hidden}
             document.fonts.ready.then(() => fitSlide(document.getElementById(`slide-${currentSlide}`)));
         }
 
-        // 初始化
+        buildList();
         createSlides();
 </script>
-<script>/* 預載圖片 */window.addEventListener("load",function(){try{["img/cover1.jpg","img/cover2.jpg","img/pic2.png"].forEach(function(u){var i=new Image();i.src=u;});}catch(e){}});</script>
 <div id="tqrfull" hidden title="點一下關閉"><div class="qrimg"><svg viewBox="0 0 39 39" role="img" aria-label="本課講義 QR code：台語合音"><rect width="39" height="39" fill="#fff"/><path fill="#000" shape-rendering="crispEdges" d="M11 1h2v1h-2zM15 1h1v1h-1zM20 1h2v1h-2zM24 1h2v1h-2zM27 1h1v1h-1zM14 2h4v1h-4zM20 2h1v1h-1zM22 2h1v1h-1zM24 2h2v1h-2zM29 2h1v1h-1zM9 3h4v1h-4zM14 3h2v1h-2zM18 3h1v1h-1zM21 3h1v1h-1zM26 3h1v1h-1zM9 4h2v1h-2zM14 4h1v1h-1zM16 4h1v1h-1zM20 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM26 4h1v1h-1zM29 4h1v1h-1zM15 5h1v1h-1zM18 5h1v1h-1zM20 5h2v1h-2zM23 5h1v1h-1zM25 5h3v1h-3zM12 6h1v1h-1zM15 6h2v1h-2zM18 6h2v1h-2zM21 6h2v1h-2zM24 6h1v1h-1zM26 6h2v1h-2zM9 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM23 7h1v1h-1zM25 7h1v1h-1zM27 7h1v1h-1zM29 7h1v1h-1zM11 8h1v1h-1zM13 8h1v1h-1zM20 8h2v1h-2zM24 8h1v1h-1zM27 8h3v1h-3zM4 9h2v1h-2zM7 9h2v1h-2zM10 9h2v1h-2zM13 9h3v1h-3zM20 9h2v1h-2zM23 9h2v1h-2zM26 9h2v1h-2zM29 9h1v1h-1zM34 9h2v1h-2zM2 10h2v1h-2zM5 10h1v1h-1zM9 10h2v1h-2zM12 10h4v1h-4zM17 10h1v1h-1zM21 10h3v1h-3zM25 10h3v1h-3zM29 10h1v1h-1zM32 10h2v1h-2zM35 10h1v1h-1zM1 11h2v1h-2zM4 11h1v1h-1zM6 11h2v1h-2zM9 11h1v1h-1zM11 11h1v1h-1zM13 11h4v1h-4zM18 11h1v1h-1zM20 11h1v1h-1zM22 11h1v1h-1zM25 11h2v1h-2zM28 11h5v1h-5zM37 11h1v1h-1zM1 12h1v1h-1zM5 12h1v1h-1zM11 12h3v1h-3zM18 12h5v1h-5zM24 12h2v1h-2zM27 12h2v1h-2zM30 12h7v1h-7zM1 13h1v1h-1zM5 13h3v1h-3zM9 13h1v1h-1zM13 13h4v1h-4zM19 13h2v1h-2zM23 13h2v1h-2zM29 13h1v1h-1zM31 13h2v1h-2zM1 14h6v1h-6zM8 14h1v1h-1zM10 14h2v1h-2zM13 14h3v1h-3zM17 14h3v1h-3zM23 14h6v1h-6zM30 14h1v1h-1zM33 14h1v1h-1zM35 14h1v1h-1zM1 15h5v1h-5zM7 15h2v1h-2zM10 15h1v1h-1zM13 15h1v1h-1zM15 15h1v1h-1zM19 15h2v1h-2zM23 15h1v1h-1zM25 15h6v1h-6zM32 15h1v1h-1zM34 15h4v1h-4zM1 16h1v1h-1zM3 16h2v1h-2zM8 16h2v1h-2zM11 16h1v1h-1zM17 16h1v1h-1zM20 16h4v1h-4zM25 16h1v1h-1zM27 16h9v1h-9zM1 17h4v1h-4zM7 17h1v1h-1zM13 17h5v1h-5zM19 17h1v1h-1zM22 17h5v1h-5zM28 17h1v1h-1zM31 17h1v1h-1zM35 17h3v1h-3zM2 18h1v1h-1zM4 18h3v1h-3zM8 18h2v1h-2zM11 18h1v1h-1zM14 18h2v1h-2zM19 18h1v1h-1zM21 18h2v1h-2zM24 18h3v1h-3zM28 18h1v1h-1zM30 18h1v1h-1zM32 18h1v1h-1zM36 18h1v1h-1zM1 19h1v1h-1zM3 19h1v1h-1zM5 19h1v1h-1zM7 19h1v1h-1zM9 19h3v1h-3zM15 19h4v1h-4zM22 19h2v1h-2zM25 19h6v1h-6zM33 19h1v1h-1zM35 19h1v1h-1zM37 19h1v1h-1zM1 20h2v1h-2zM4 20h2v1h-2zM8 20h1v1h-1zM10 20h5v1h-5zM16 20h5v1h-5zM22 20h1v1h-1zM24 20h3v1h-3zM28 20h2v1h-2zM31 20h1v1h-1zM34 20h1v1h-1zM37 20h1v1h-1zM1 21h2v1h-2zM4 21h6v1h-6zM12 21h1v1h-1zM14 21h1v1h-1zM16 21h1v1h-1zM18 21h3v1h-3zM23 21h1v1h-1zM25 21h1v1h-1zM27 21h1v1h-1zM29 21h3v1h-3zM33 21h2v1h-2zM2 22h2v1h-2zM10 22h1v1h-1zM13 22h6v1h-6zM20 22h4v1h-4zM25 22h1v1h-1zM27 22h4v1h-4zM32 22h4v1h-4zM1 23h7v1h-7zM11 23h4v1h-4zM16 23h2v1h-2zM20 23h1v1h-1zM23 23h1v1h-1zM25 23h1v1h-1zM27 23h2v1h-2zM33 23h1v1h-1zM35 23h1v1h-1zM37 23h1v1h-1zM1 24h2v1h-2zM5 24h2v1h-2zM10 24h1v1h-1zM14 24h2v1h-2zM18 24h1v1h-1zM20 24h2v1h-2zM27 24h4v1h-4zM32 24h1v1h-1zM34 24h4v1h-4zM2 25h3v1h-3zM7 25h10v1h-10zM19 25h1v1h-1zM22 25h1v1h-1zM26 25h2v1h-2zM29 25h1v1h-1zM31 25h2v1h-2zM34 25h1v1h-1zM36 25h1v1h-1zM1 26h1v1h-1zM3 26h1v1h-1zM5 26h2v1h-2zM8 26h1v1h-1zM10 26h2v1h-2zM13 26h3v1h-3zM17 26h5v1h-5zM25 26h2v1h-2zM28 26h1v1h-1zM30 26h1v1h-1zM33 26h1v1h-1zM1 27h3v1h-3zM6 27h2v1h-2zM10 27h2v1h-2zM13 27h3v1h-3zM18 27h1v1h-1zM21 27h3v1h-3zM28 27h1v1h-1zM31 27h1v1h-1zM34 27h1v1h-1zM37 27h1v1h-1zM1 28h1v1h-1zM3 28h2v1h-2zM8 28h1v1h-1zM11 28h1v1h-1zM13 28h1v1h-1zM15 28h1v1h-1zM19 28h2v1h-2zM22 28h1v1h-1zM25 28h1v1h-1zM29 28h2v1h-2zM32 28h1v1h-1zM34 28h3v1h-3zM1 29h1v1h-1zM3 29h1v1h-1zM5 29h1v1h-1zM7 29h1v1h-1zM9 29h5v1h-5zM15 29h1v1h-1zM18 29h2v1h-2zM21 29h1v1h-1zM24 29h3v1h-3zM29 29h7v1h-7zM9 30h1v1h-1zM11 30h1v1h-1zM13 30h1v1h-1zM16 30h6v1h-6zM24 30h1v1h-1zM27 30h1v1h-1zM29 30h1v1h-1zM33 30h3v1h-3zM9 31h1v1h-1zM12 31h1v1h-1zM15 31h2v1h-2zM19 31h2v1h-2zM22 31h1v1h-1zM24 31h1v1h-1zM26 31h2v1h-2zM29 31h1v1h-1zM31 31h1v1h-1zM33 31h3v1h-3zM37 31h1v1h-1zM10 32h2v1h-2zM15 32h1v1h-1zM18 32h1v1h-1zM20 32h2v1h-2zM23 32h2v1h-2zM26 32h1v1h-1zM28 32h2v1h-2zM33 32h2v1h-2zM36 32h2v1h-2zM9 33h11v1h-11zM22 33h1v1h-1zM24 33h2v1h-2zM27 33h7v1h-7zM9 34h2v1h-2zM14 34h1v1h-1zM17 34h1v1h-1zM22 34h1v1h-1zM26 34h4v1h-4zM31 34h2v1h-2zM34 34h1v1h-1zM14 35h1v1h-1zM16 35h2v1h-2zM20 35h1v1h-1zM23 35h1v1h-1zM25 35h2v1h-2zM32 35h3v1h-3zM36 35h2v1h-2zM10 36h3v1h-3zM14 36h2v1h-2zM17 36h1v1h-1zM21 36h3v1h-3zM27 36h1v1h-1zM30 36h1v1h-1zM32 36h1v1h-1zM35 36h3v1h-3zM11 37h4v1h-4zM21 37h2v1h-2zM25 37h1v1h-1zM27 37h1v1h-1zM29 37h1v1h-1zM31 37h2v1h-2zM34 37h1v1h-1zM37 37h1v1h-1z"/><path fill="#000" fill-rule="evenodd" d="M3.2 1h2.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1 -2.2 2.2h-2.6a2.2 2.2 0 0 1 -2.2 -2.2v-2.6a2.2 2.2 0 0 1 2.2 -2.2zM3.4 2h2.2a1.4 1.4 0 0 1 1.4 1.4v2.2a1.4 1.4 0 0 1 -1.4 1.4h-2.2a1.4 1.4 0 0 1 -1.4 -1.4v-2.2a1.4 1.4 0 0 1 1.4 -1.4zM3.9 3h1.2a0.9 0.9 0 0 1 0.9 0.9v1.2a0.9 0.9 0 0 1 -0.9 0.9h-1.2a0.9 0.9 0 0 1 -0.9 -0.9v-1.2a0.9 0.9 0 0 1 0.9 -0.9zM33.2 1h2.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1 -2.2 2.2h-2.6a2.2 2.2 0 0 1 -2.2 -2.2v-2.6a2.2 2.2 0 0 1 2.2 -2.2zM33.4 2h2.2a1.4 1.4 0 0 1 1.4 1.4v2.2a1.4 1.4 0 0 1 -1.4 1.4h-2.2a1.4 1.4 0 0 1 -1.4 -1.4v-2.2a1.4 1.4 0 0 1 1.4 -1.4zM33.9 3h1.2a0.9 0.9 0 0 1 0.9 0.9v1.2a0.9 0.9 0 0 1 -0.9 0.9h-1.2a0.9 0.9 0 0 1 -0.9 -0.9v-1.2a0.9 0.9 0 0 1 0.9 -0.9zM3.2 31h2.6a2.2 2.2 0 0 1 2.2 2.2v2.6a2.2 2.2 0 0 1 -2.2 2.2h-2.6a2.2 2.2 0 0 1 -2.2 -2.2v-2.6a2.2 2.2 0 0 1 2.2 -2.2zM3.4 32h2.2a1.4 1.4 0 0 1 1.4 1.4v2.2a1.4 1.4 0 0 1 -1.4 1.4h-2.2a1.4 1.4 0 0 1 -1.4 -1.4v-2.2a1.4 1.4 0 0 1 1.4 -1.4zM3.9 33h1.2a0.9 0.9 0 0 1 0.9 0.9v1.2a0.9 0.9 0 0 1 -0.9 0.9h-1.2a0.9 0.9 0 0 1 -0.9 -0.9v-1.2a0.9 0.9 0 0 1 0.9 -0.9z"/><text text-anchor="middle" dominant-baseline="central" font-family='"Microsoft JhengHei","PingFang TC","Noto Sans TC","IansuiHak",sans-serif' font-weight="700" font-size="5.20" fill="#FF0033" stroke="#fff" stroke-width="1.1" stroke-linejoin="round" paint-order="stroke"><tspan x="19.5" y="19.50">台語合音</tspan></text></svg></div><div class="qrft"><div class="qrh">點一下畫面關閉</div><div class="qrc">© 2026 詹宗龍（臺中明道中學）</div></div></div>
 <script>
 /* 全螢幕／QR code（QR 連本網頁網址） */

@@ -3,6 +3,7 @@
   【著作權聲明】
   台語合音 - 互動遊戲 — 台語教學網頁
   Copyright © 2026 詹宗龍（臺中明道中學）. All rights reserved.
+  2026-12-02 重新美編：黑、黃、白主視覺；題目、答案、按鈕與鍵盤操作與舊版相同。
   【引用來源】
   臺羅字型使用「豆腐烏 Tauhu Oo」（https://tauhu.tw/），依 SIL Open Font License 1.1 授權。
   本網頁之程式碼、版面與教案設計著作權屬詹宗龍所有，僅供非營利之教育教學使用；前述引用之他人作品，著作權仍屬各原權利人。
@@ -10,409 +11,104 @@
 -->
 <html lang="zh-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="author" content="詹宗龍（臺中明道中學）">
-    <meta name="copyright" content="© 2026 詹宗龍（臺中明道中學）。保留一切權利。">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>台語合音</title>
-    <link href="https://tauhu.tw/tauhu-oo.css" rel="stylesheet">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: tauhu-oo, sans-serif;
-        }
-
-        body {
-            overflow: hidden;
-            background: #000000;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .game-container {
-            width: 100%;
-            height: 100%;
-            max-width: 1200px;
-            max-height: 900px;
-            position: relative;
-            background: #000000;
-            box-shadow: 0 30px 80px rgba(218, 165, 32, 0.3);
-            overflow: hidden;
-            border: 3px solid #DAA520;
-        }
-
-        .slide {
-            width: 100%;
-            height: 100%;
-            position: absolute;
-            top: 0;
-            left: 0;
-            opacity: 0;
-            transition: opacity 0.6s ease;
-            pointer-events: none;
-            background: #000000;
-        }
-
-        .slide.active {
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        /* 封面背景圖片 */
-        .cover-image {
-            width: 100%;
-            height: 100%;
-            object-fit: fill;
-            display: block;
-        }
-
-        .question-number {
-            position: absolute;
-            top: 30px;
-            left: 30px;
-            font-size: 32px;
-            font-weight: bold;
-            background: linear-gradient(135deg, #DAA520 0%, #FFD700 50%, #DAA520 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            text-shadow: 0 0 20px rgba(218, 165, 32, 0.5);
-            z-index: 10;
-            padding: 12px 24px;
-            border: 2px solid #DAA520;
-            border-radius: 12px;
-            background-color: rgba(0, 0, 0, 0.8);
-            backdrop-filter: blur(10px);
-        }
-
-        .page-indicator {
-            position: absolute;
-            top: 30px;
-            right: 30px;
-            font-size: 28px;
-            font-weight: bold;
-            background: linear-gradient(135deg, #DAA520 0%, #FFD700 50%, #DAA520 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            z-index: 10;
-            padding: 12px 24px;
-            border: 2px solid #DAA520;
-            border-radius: 12px;
-            background-color: rgba(0, 0, 0, 0.8);
-            backdrop-filter: blur(10px);
-            box-shadow: 0 0 30px rgba(218, 165, 32, 0.4);
-        }
-
-        .corner-image {
-            position: absolute;
-            bottom: 76.3px;
-            left: 30px;
-            width: 180px;
-            height: auto;
-            z-index: 5;
-            filter: drop-shadow(0 0 15px rgba(218, 165, 32, 0.6));
-            transition: transform 0.3s ease;
-        }
-
-        .corner-image:hover {
-            transform: scale(1.05);
-        }
-
-        .shape {
-            position: absolute;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            border-radius: 20px;
-            transition: all 0.4s ease;
-            padding: 20px;
-            word-wrap: break-word;
-            font-weight: bold;
-            border: 3px solid #DAA520;
-            background: rgba(0, 0, 0, 0.9);
-            box-shadow: 0 0 30px rgba(218, 165, 32, 0.5), inset 0 0 20px rgba(218, 165, 32, 0.2);
-        }
-
-        .overlay {
-            position: absolute;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            border-radius: 20px;
-            cursor: pointer;
-            transition: all 0.4s ease;
-            padding: 20px;
-            z-index: 3;
-            font-weight: bold;
-            border: 3px solid #FFD700;
-            background: linear-gradient(135deg, rgba(218, 165, 32, 0.3) 0%, rgba(255, 215, 0, 0.3) 100%);
-            backdrop-filter: blur(5px);
-            box-shadow: 0 0 40px rgba(255, 215, 0, 0.6), inset 0 0 30px rgba(255, 215, 0, 0.3);
-        }
-
-        .overlay:hover {
-            transform: translateY(-8px) scale(1.03);
-            box-shadow: 0 0 50px rgba(255, 215, 0, 0.8), inset 0 0 40px rgba(255, 215, 0, 0.4);
-            border-color: #FFD700;
-        }
-
-        .overlay.hidden {
-            opacity: 0;
-            pointer-events: none;
-            transform: scale(0.8);
-        }
-
-        .shape.revealed {
-            animation: goldShine 0.8s ease;
-        }
-
-        @keyframes goldShine {
-            0% { 
-                transform: translateY(50px) scale(0.9);
-                opacity: 0;
-                box-shadow: 0 0 0 rgba(218, 165, 32, 0);
-            }
-            50% {
-                box-shadow: 0 0 60px rgba(255, 215, 0, 1);
-            }
-            100% { 
-                transform: translateY(0) scale(1);
-                opacity: 1;
-                box-shadow: 0 0 30px rgba(218, 165, 32, 0.5);
-            }
-        }
-
-        /* 鎏金風格色彩 */
-        .gold-text {
-            background: linear-gradient(135deg, #DAA520 0%, #FFD700 50%, #DAA520 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            text-shadow: 0 0 20px rgba(218, 165, 32, 0.5);
-        }
-
-        .pink-box {
-            background: rgba(139, 0, 0, 0.8) !important;
-            border-color: #DAA520 !important;
-            box-shadow: 0 0 30px rgba(218, 165, 32, 0.5), inset 0 0 20px rgba(218, 165, 32, 0.2) !important;
-        }
-
-        .pink-box .shape-text {
-            background: linear-gradient(135deg, #DAA520 0%, #FFD700 50%, #DAA520 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .green-box {
-            background: rgba(0, 50, 0, 0.8) !important;
-            border-color: #32CD32 !important;
-            box-shadow: 0 0 30px rgba(50, 205, 50, 0.5), inset 0 0 20px rgba(50, 205, 50, 0.2) !important;
-        }
-
-        .green-box .shape-text {
-            background: linear-gradient(135deg, #32CD32 0%, #7FFF00 50%, #32CD32 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .yellow-overlay {
-            background: linear-gradient(135deg, rgba(218, 165, 32, 0.4) 0%, rgba(255, 215, 0, 0.4) 100%) !important;
-            border-color: #FFD700 !important;
-            box-shadow: 0 0 40px rgba(255, 215, 0, 0.7), inset 0 0 30px rgba(255, 215, 0, 0.3) !important;
-        }
-
-        .yellow-overlay .shape-text {
-            background: linear-gradient(135deg, #FFD700 0%, #FFF8DC 50%, #FFD700 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.8));
-        }
-
-        .navigation {
-            position: fixed;
-            bottom: 30px;
-            left: 48.9px;
-            display: flex;
-            gap: 15px;
-            z-index: 1000;
-        }
-
-        .nav-btn {
-            padding: 16px 40px;
-            font-size: 20px;
-            border: 3px solid #DAA520;
-            border-radius: 12px;
-            background: linear-gradient(135deg, rgba(218, 165, 32, 0.2) 0%, rgba(255, 215, 0, 0.2) 100%);
-            backdrop-filter: blur(10px);
-            cursor: pointer;
-            transition: all 0.3s ease;
-            font-family: tauhu-oo, sans-serif;
-            font-weight: bold;
-            box-shadow: 0 0 30px rgba(218, 165, 32, 0.4);
-            background: linear-gradient(135deg, #DAA520 0%, #FFD700 50%, #DAA520 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .nav-btn::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(135deg, rgba(218, 165, 32, 0.1) 0%, rgba(255, 215, 0, 0.1) 100%);
-            z-index: -1;
-        }
-
-        .nav-btn:hover:not(:disabled) {
-            transform: translateY(-4px);
-            box-shadow: 0 0 50px rgba(255, 215, 0, 0.7);
-            border-color: #FFD700;
-        }
-
-        .nav-btn:hover:not(:disabled)::before {
-            background: linear-gradient(135deg, rgba(218, 165, 32, 0.3) 0%, rgba(255, 215, 0, 0.3) 100%);
-        }
-
-        .nav-btn:active:not(:disabled) {
-            transform: translateY(-2px);
-        }
-
-        .nav-btn:disabled {
-            opacity: 0.3;
-            cursor: not-allowed;
-            box-shadow: none;
-        }
-
-        /* 響應式設計 */
-        @media (max-width: 768px) {
-            .game-container {
-                max-width: 100%;
-                max-height: 100%;
-                border: 2px solid #DAA520;
-            }
-
-            .navigation {
-                bottom: 15px;
-                left: 33.9px;
-                gap: 10px;
-            }
-
-            .nav-btn {
-                padding: 12px 24px;
-                font-size: 16px;
-            }
-
-            .page-indicator {
-                font-size: 20px;
-                top: 15px;
-                right: 15px;
-                padding: 8px 16px;
-            }
-
-            .shape, .overlay {
-                font-size: 0.85em !important;
-                padding: 12px;
-                border-radius: 16px;
-                border-width: 2px;
-            }
-
-            .question-number {
-                font-size: 24px;
-                top: 15px;
-                left: 15px;
-                padding: 8px 16px;
-            }
-
-            .corner-image {
-                width: 120px;
-                bottom: 127.8px;
-                left: 15px;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .nav-btn {
-                padding: 10px 20px;
-                font-size: 14px;
-            }
-
-            .page-indicator {
-                font-size: 18px;
-            }
-
-            .question-number {
-                font-size: 20px;
-                padding: 6px 12px;
-            }
-
-            .corner-image {
-                width: 100px;
-            }
-
-            .shape, .overlay {
-                font-size: 0.75em !important;
-                padding: 10px;
-            }
-        }
-
-        /* 加載動畫 */
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: scale(0.95);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
-        }
-
-        .game-container {
-            animation: fadeIn 0.6s ease;
-        }
-
-        /* 金色光暈效果 */
-        @keyframes goldPulse {
-            0%, 100% {
-                box-shadow: 0 0 30px rgba(218, 165, 32, 0.4);
-            }
-            50% {
-                box-shadow: 0 0 50px rgba(255, 215, 0, 0.8);
-            }
-        }
-
-        .game-container {
-            animation: fadeIn 0.6s ease, goldPulse 3s ease-in-out infinite;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="author" content="詹宗龍（臺中明道中學）">
+<meta name="copyright" content="© 2026 詹宗龍（臺中明道中學）。保留一切權利。">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>台語合音</title>
+<link href="https://tauhu.tw/tauhu-oo.css" rel="stylesheet">
 <!--FAVICON--><link rel="icon" type="image/png" sizes="192x192" href="favicon.png"><link rel="apple-touch-icon" href="favicon.png"><!--/FAVICON-->
+<style>
+:root{
+  --black:#111111; --yellow:#FFD400; --white:#FFFFFF; --g1:#2A2A2A; --g2:#F5F5F5; --muted:#9a9a9a;
+  --gap:clamp(8px,1.8vmin,22px); --r:clamp(12px,2vmin,22px);
+  --font:tauhu-oo,"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:var(--black);color:var(--white);font-family:var(--font)}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh}
+button{font-family:inherit}
+
+/* ── 頂欄 ── */
+.top{flex:0 0 auto;display:flex;align-items:center;gap:var(--gap);padding:clamp(6px,1.4vmin,14px) clamp(10px,2.2vmin,26px);background:var(--black);border-bottom:2px solid var(--g1)}
+.qno{flex:0 0 auto;background:var(--yellow);color:var(--black);font-weight:900;font-size:clamp(15px,3.2vmin,30px);line-height:1;padding:.32em .7em;border-radius:999px;white-space:nowrap}
+.title{flex:1 1 auto;min-width:0;font-weight:900;font-size:clamp(16px,3.4vmin,32px);letter-spacing:.12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.title b{color:var(--yellow)}
+.count{flex:0 0 auto;font-weight:900;font-size:clamp(15px,3.2vmin,30px);color:var(--yellow);white-space:nowrap;font-variant-numeric:tabular-nums}
+.count small{color:var(--muted);font-size:.7em;margin-left:.15em}
+.bar{flex:0 0 auto;height:clamp(4px,.8vmin,8px);background:var(--g1)}
+.bar i{display:block;height:100%;width:0;background:var(--yellow);transition:width .4s ease}
+body.is-cover .qno,body.is-cover .count{visibility:hidden}
+
+/* ── 舞台 ── */
+.stage{flex:1 1 auto;position:relative;min-height:0}
+.slide{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .45s ease}
+.slide.active{opacity:1;pointer-events:auto}
+.cover{background:var(--white);display:flex;align-items:center;justify-content:center}
+.cover-image{width:100%;height:100%;object-fit:contain;display:block}
+
+.q{display:grid;gap:var(--gap);padding:var(--gap);
+   grid-template-columns:minmax(0,22fr) minmax(0,39fr) minmax(0,39fr);
+   grid-template-rows:minmax(0,1fr) minmax(0,1fr);
+   grid-template-areas:"pic word word" "pic a1 a2"}
+.pic{grid-area:pic;background:var(--g1);border-radius:var(--r);display:flex;align-items:center;justify-content:center;padding:var(--gap);min-height:0;overflow:hidden}
+.pic img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.word{grid-area:word;position:relative;background:var(--white);color:var(--black);border-radius:var(--r);border-left:clamp(8px,1.6vmin,16px) solid var(--yellow);display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:0}
+.word .fit{font-weight:900;letter-spacing:.06em;line-height:1.1;white-space:nowrap}
+.word{padding:calc(var(--gap) + 1.2em) var(--gap) var(--gap)}
+.tag{position:absolute;top:0;left:0;background:var(--black);color:var(--yellow);font-weight:900;font-size:clamp(12px,2.2vmin,20px);line-height:1;padding:.45em .8em;border-bottom-right-radius:calc(var(--r)*.8);white-space:nowrap;z-index:1}
+.a1{grid-area:a1}.a2{grid-area:a2}
+.ans{position:relative;border-radius:var(--r);overflow:hidden;min-height:0;background:var(--g1)}
+.ans .val{position:absolute;inset:0;background:var(--white);color:var(--black);display:flex;align-items:center;justify-content:center;padding:calc(var(--gap) + 1.6em) var(--gap) var(--gap);opacity:0;transform:scale(.92);transition:opacity .35s ease,transform .35s ease}
+.ans .val .tag{background:var(--yellow);color:var(--black)}
+.ans .fit{font-weight:700;line-height:1.15;white-space:pre;text-align:center}
+.ans.revealed .val{opacity:1;transform:none;animation:pop .5s ease}
+@keyframes pop{0%{transform:translateY(16px) scale(.94);opacity:0}100%{transform:none;opacity:1}}
+.flip{position:absolute;inset:0;z-index:2;width:100%;border:0;border-radius:var(--r);background:var(--yellow);color:var(--black);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3em;transition:opacity .3s ease,transform .3s ease,box-shadow .2s ease;-webkit-tap-highlight-color:transparent}
+.flip .big{font-weight:900;font-size:clamp(26px,9vmin,90px);line-height:1;letter-spacing:.1em;white-space:nowrap}
+.flip .hint{font-size:clamp(11px,2vmin,18px);font-weight:700;background:var(--black);color:var(--yellow);padding:.35em .9em;border-radius:999px;white-space:nowrap}
+.flip:hover,.flip:focus-visible{outline:none;box-shadow:inset 0 0 0 clamp(4px,.8vmin,7px) var(--black),0 0 0 3px var(--white)}
+.flip:active{transform:scale(.98)}
+.flip.hidden{opacity:0;transform:scale(.9);pointer-events:none}
+
+/* 直式：插圖縮到漢字左邊，答案兩欄在下 */
+@media (orientation:portrait){
+  .q{grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);
+     grid-template-rows:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.2fr);
+     grid-template-areas:"pic word" "a1 a1" "a2 a2"}
+  .pic{padding:calc(var(--gap)*.6)}
+}
+
+/* ── 底欄 ── */
+.nav{flex:0 0 auto;display:flex;align-items:center;gap:var(--gap);padding:clamp(6px,1.4vmin,14px) clamp(10px,2.2vmin,26px);border-top:2px solid var(--g1)}
+.nav-btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:.4em;white-space:nowrap;font-weight:900;font-size:clamp(14px,2.8vmin,24px);line-height:1;padding:.6em 1.2em;border-radius:12px;border:2px solid var(--yellow);background:var(--yellow);color:var(--black);cursor:pointer;transition:transform .15s ease,background .2s ease,color .2s ease}
+.nav-btn.ghost{background:var(--black);color:var(--yellow)}
+.nav-btn:hover:not(:disabled),.nav-btn:focus-visible:not(:disabled){outline:none;transform:translateY(-2px);background:var(--white);border-color:var(--white);color:var(--black)}
+.nav-btn:disabled{background:var(--g1);border-color:var(--g1);color:#666;cursor:not-allowed}
+.nav-btn svg{width:1em;height:1em;flex:0 0 auto}
+.copy{margin-left:auto;color:var(--muted);font-size:clamp(10px,1.6vmin,14px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media (max-width:420px){.nav-btn{padding:.6em .9em}.copy{font-size:10px}}
+</style>
 </head>
-<body>
-    <div class="game-container">
-        <!-- 投影片將由 JavaScript 動態生成 -->
-    </div>
+<body class="is-cover">
+  <header class="top">
+    <span class="qno" id="qno">第1題</span>
+    <span class="title">台語<b>合音</b></span>
+    <span class="count" id="count">1<small>/23</small></span>
+  </header>
+  <div class="bar"><i id="bar"></i></div>
 
-    <div class="navigation">
-        <button class="nav-btn" id="prevBtn" onclick="previousSlide()">上一頁</button>
-        <button class="nav-btn" id="nextBtn" onclick="nextSlide()">下一頁</button>
-    </div>
+  <main class="stage game-container" id="stage">
+    <!-- 投影片將由 JavaScript 動態生成 -->
+  </main>
 
-    <script>
+  <nav class="nav navigation">
+    <button class="nav-btn ghost" id="prevBtn" onclick="previousSlide()"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.4 4.6 17 6.2 11.2 12l5.8 5.8-1.6 1.6L8 12z"/></svg>上一頁</button>
+    <button class="nav-btn" id="nextBtn" onclick="nextSlide()">下一頁<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8.6 4.6 7 6.2 12.8 12 7 17.8l1.6 1.6L16 12z"/></svg></button>
+    <span class="copy">© 2026 詹宗龍（臺中明道中學）</span>
+  </nav>
+
+<script>
         // 圖片數據
         const IMAGES = {
             cover1: 'img/cover1.jpg',
@@ -667,165 +363,156 @@
 ];
 
         let currentSlide = 0;
+        const TOTAL = slidesData.length - 1;   // 題數（不含封面）
 
         // 檢測螢幕方向
         function getOrientation() {
             return window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
         }
 
+        // 文字自動縮放到框內（不斷字、不溢出）
+        function fitText(el) {
+            const box = el.parentElement;
+            if (!box || !box.clientWidth) return;
+            const cs = getComputedStyle(box);
+            const w = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+            const h = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+            const lines = (el.textContent.match(/\n/g) || []).length + 1;
+            let lo = 8, hi = Math.max(12, Math.min(h / (1.15 * lines), w));
+            el.style.fontSize = hi + 'px';
+            if (el.scrollWidth <= w && el.scrollHeight <= h) return;
+            for (let i = 0; i < 14; i++) {           // 二分搜尋最大可用字級
+                const mid = (lo + hi) / 2;
+                el.style.fontSize = mid + 'px';
+                if (el.scrollWidth <= w && el.scrollHeight <= h) lo = mid; else hi = mid;
+            }
+            el.style.fontSize = Math.floor(lo) + 'px';
+        }
+        function fitSlide(slide) {
+            if (slide) slide.querySelectorAll('.fit').forEach(fitText);
+        }
+
+        function makeTag(text) {
+            const t = document.createElement('span');
+            t.className = 'tag';
+            t.textContent = text;
+            return t;
+        }
+
         // 創建所有投影片
         function createSlides() {
-            const container = document.querySelector('.game-container');
-            
+            const container = document.getElementById('stage');
+
             slidesData.forEach((slideData, index) => {
                 const slideDiv = document.createElement('div');
-                slideDiv.className = 'slide';
                 slideDiv.id = `slide-${index}`;
-                
+
                 // 第一張投影片(封面)
                 if (index === 0) {
+                    slideDiv.className = 'slide cover';
                     const coverImg = document.createElement('img');
                     coverImg.className = 'cover-image';
-                    const orientation = getOrientation();
-                    const coverSrc = orientation === 'landscape' ? IMAGES.cover1 : IMAGES.cover2;
-                    coverImg.src = `${coverSrc}`;
+                    coverImg.alt = '台語合音 封面';
+                    coverImg.src = getOrientation() === 'landscape' ? IMAGES.cover1 : IMAGES.cover2;
                     slideDiv.appendChild(coverImg);
-                    
+
                     // 響應螢幕方向變化
                     window.addEventListener('resize', () => {
-                        const newOrientation = getOrientation();
-                        const newCoverSrc = newOrientation === 'landscape' ? IMAGES.cover1 : IMAGES.cover2;
-                        coverImg.src = `${newCoverSrc}`;
+                        coverImg.src = getOrientation() === 'landscape' ? IMAGES.cover1 : IMAGES.cover2;
                     });
                 } else {
-                    // 添加題號
-                    const questionNum = document.createElement('div');
-                    questionNum.className = 'question-number';
-                    const numSpan = document.createElement('span');
-                    numSpan.className = 'gold-text';
-                    numSpan.textContent = `第${index}題`;
-                    questionNum.appendChild(numSpan);
-                    slideDiv.appendChild(questionNum);
-                    
-                    // 添加頁碼進度
-                    const pageIndicator = document.createElement('div');
-                    pageIndicator.className = 'page-indicator';
-                    const pageSpan = document.createElement('span');
-                    pageSpan.className = 'gold-text';
-                    pageSpan.textContent = `${index}/23`;
-                    pageIndicator.appendChild(pageSpan);
-                    slideDiv.appendChild(pageIndicator);
-                    
-                    // 添加左下角圖片(透明背景)
+                    slideDiv.className = 'slide q';
+
+                    // 左下角圖片（合音欲按怎唸？）
+                    const pic = document.createElement('div');
+                    pic.className = 'pic';
                     const cornerImg = document.createElement('img');
                     cornerImg.className = 'corner-image';
-                    cornerImg.src = `${IMAGES.pic2}`;
-                    slideDiv.appendChild(cornerImg);
-                    
-                    // 創建形狀和覆蓋層
-                    slideData.shapes.forEach((shape, shapeIndex) => {
-                        if (shape.type === 'overlay') {
-                            // 創建覆蓋層
-                            const overlay = document.createElement('div');
-                            overlay.className = `overlay ${shape.fill_color}`;
-                            const textSpan = document.createElement('span');
-                            textSpan.className = 'shape-text';
-                            textSpan.textContent = shape.text;
-                            overlay.appendChild(textSpan);
-                            overlay.style.fontSize = `${shape.font_size || 48}px`;
-                            overlay.style.left = `${shape.left}%`;
-                            overlay.style.top = `${shape.top}%`;
-                            overlay.style.width = `${shape.width}%`;
-                            overlay.style.height = `${shape.height}%`;
-                            overlay.dataset.target = shape.target;
-                            
-                            // 點擊覆蓋層顯示下方內容
-                            overlay.addEventListener('click', function() {
-                                this.classList.add('hidden');
-                                const targetText = this.dataset.target;
-                                const targetShape = slideDiv.querySelector(`.shape[data-text="${targetText}"]`);
-                                if (targetShape) {
-                                    targetShape.classList.add('revealed');
-                                    targetShape.style.opacity = '1';
-                                }
-                            });
-                            
-                            slideDiv.appendChild(overlay);
-                        } else if (shape.type === 'shape' && shape.text) {
-                            const element = document.createElement('div');
-                            element.className = `shape ${shape.fill_color}`;
-                            const textSpan = document.createElement('span');
-                            textSpan.className = 'shape-text';
-                            const displayText = (shape.text === 'tsua̋n-ne') ? 'tsua̋n-ne\ntsua̋n' : shape.text;
-                            textSpan.textContent = displayText;
-                            textSpan.style.whiteSpace = 'pre-line';
-                            element.appendChild(textSpan);
-                            element.style.fontSize = `${shape.font_size || 48}px`;
-                            element.style.left = `${shape.left}%`;
-                            element.style.top = `${shape.top}%`;
-                            element.style.width = `${shape.width}%`;
-                            element.style.height = `${shape.height}%`;
-                            element.dataset.text = shape.text;
-                            
-                            // 如果是隱藏的，設置初始不可見
-                            if (shape.hidden) {
-                                element.style.opacity = '0';
-                            }
-                            
-                            slideDiv.appendChild(element);
-                        }
+                    cornerImg.alt = '合音欲按怎唸？';
+                    cornerImg.src = IMAGES.pic2;
+                    pic.appendChild(cornerImg);
+                    slideDiv.appendChild(pic);
+
+                    // 題目漢字
+                    const wordShape = slideData.shapes.find(s => s.name === '矩形4');
+                    const word = document.createElement('div');
+                    word.className = 'word';
+                    word.appendChild(makeTag('題目'));
+                    const wSpan = document.createElement('span');
+                    wSpan.className = 'fit';
+                    wSpan.textContent = wordShape ? wordShape.text : '';
+                    word.appendChild(wSpan);
+                    slideDiv.appendChild(word);
+
+                    // 合音／原在：答案牌＋覆蓋鈕
+                    slideData.shapes.filter(s => s.type === 'overlay').forEach((ov, i) => {
+                        const ans = document.createElement('div');
+                        ans.className = `ans a${i + 1}`;
+                        ans.dataset.text = ov.target;
+
+                        const val = document.createElement('div');
+                        val.className = 'val';
+                        val.appendChild(makeTag(ov.text));
+                        const vSpan = document.createElement('span');
+                        vSpan.className = 'fit';
+                        vSpan.textContent = (ov.target === 'tsua̋n-ne') ? 'tsua̋n-ne\ntsua̋n' : ov.target;
+                        val.appendChild(vSpan);
+                        ans.appendChild(val);
+
+                        // 點擊覆蓋層顯示下方內容
+                        const flip = document.createElement('button');
+                        flip.type = 'button';
+                        flip.className = 'flip overlay';
+                        flip.setAttribute('aria-label', `${ov.text}：點一下看答案`);
+                        flip.innerHTML = `<span class="big"></span><span class="hint">點一下看答案</span>`;
+                        flip.querySelector('.big').textContent = ov.text;
+                        flip.addEventListener('click', function () {
+                            this.classList.add('hidden');
+                            ans.classList.add('revealed');
+                            fitText(vSpan);
+                        });
+                        ans.appendChild(flip);
+                        slideDiv.appendChild(ans);
                     });
                 }
-                
+
                 container.appendChild(slideDiv);
             });
-            
+
             // 顯示第一張投影片
-            document.getElementById('slide-0').classList.add('active');
-            updateNavigation();
+            showSlide(0);
         }
 
         // 切換投影片
         function showSlide(index) {
-            document.querySelectorAll('.slide').forEach(slide => {
-                slide.classList.remove('active');
-            });
-            
             const targetSlide = document.getElementById(`slide-${index}`);
-            if (targetSlide) {
-                targetSlide.classList.add('active');
-                currentSlide = index;
-                
-                // 重置當前投影片的覆蓋層
-                targetSlide.querySelectorAll('.overlay').forEach(overlay => {
-                    overlay.classList.remove('hidden');
-                });
-                
-                // 隱藏所有需要隱藏的形狀
-                targetSlide.querySelectorAll('.shape[data-text]').forEach(shape => {
-                    const shapeData = slidesData[index].shapes.find(s => s.text === shape.dataset.text);
-                    if (shapeData && shapeData.hidden) {
-                        shape.style.opacity = '0';
-                        shape.classList.remove('revealed');
-                    }
-                });
-                
-                updateNavigation();
-            }
+            if (!targetSlide) return;
+            document.querySelectorAll('.slide').forEach(slide => slide.classList.remove('active'));
+            targetSlide.classList.add('active');
+            currentSlide = index;
+
+            // 重置當前投影片的覆蓋層與答案
+            targetSlide.querySelectorAll('.flip').forEach(f => f.classList.remove('hidden'));
+            targetSlide.querySelectorAll('.ans').forEach(a => a.classList.remove('revealed'));
+
+            // 頂欄題號、進度
+            document.body.classList.toggle('is-cover', index === 0);
+            document.getElementById('qno').textContent = `第${index}題`;
+            document.getElementById('count').innerHTML = `${index}<small>/${TOTAL}</small>`;
+            document.getElementById('bar').style.width = `${(index / TOTAL) * 100}%`;
+
+            fitSlide(targetSlide);
+            updateNavigation();
         }
 
         // 上一張
         function previousSlide() {
-            if (currentSlide > 0) {
-                showSlide(currentSlide - 1);
-            }
+            if (currentSlide > 0) showSlide(currentSlide - 1);
         }
 
         // 下一張
         function nextSlide() {
-            if (currentSlide < slidesData.length - 1) {
-                showSlide(currentSlide + 1);
-            }
+            if (currentSlide < slidesData.length - 1) showSlide(currentSlide + 1);
         }
 
         // 更新導航按鈕
@@ -842,9 +529,19 @@
             if (e.key === 'PageDown' || e.keyCode === 34) { e.preventDefault(); nextSlide(); }
         });
 
+        // 視窗大小改變、字型載入完成後重新縮放文字
+        let rt;
+        window.addEventListener('resize', () => {
+            clearTimeout(rt);
+            rt = setTimeout(() => fitSlide(document.getElementById(`slide-${currentSlide}`)), 80);
+        });
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(() => fitSlide(document.getElementById(`slide-${currentSlide}`)));
+        }
+
         // 初始化
         createSlides();
-    </script>
-<script>/* 預載圖片（拆圖版新增；不影響版面與流程） */window.addEventListener("load",function(){try{["img/cover1.jpg", "img/cover2.jpg", "img/pic2.png"].forEach(function(u){var i=new Image();i.src=u;});}catch(e){}});</script>
+</script>
+<script>/* 預載圖片 */window.addEventListener("load",function(){try{["img/cover1.jpg","img/cover2.jpg","img/pic2.png"].forEach(function(u){var i=new Image();i.src=u;});}catch(e){}});</script>
 </body>
 </html>
